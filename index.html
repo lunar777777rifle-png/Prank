@@ -63,8 +63,7 @@
   #scene4 { background: #000; z-index: 5; font-family: "Courier New", monospace; }
   #redmi-text { 
     font-size: clamp(24px, 7vw, 42px); font-weight: 900; color: #00ff66; line-height: 1.3;
-    text-transform: uppercase; letter-spacing: 2px; padding: 20px;
-    text-shadow: 0 0 15px #00ff66;
+    text-transform: uppercase; letter-spacing: 2px; padding: 20px; text-shadow: 0 0 15px #00ff66;
   }
   .scramble { animation: scramble-anim 0.1s infinite; }
   @keyframes scramble-anim {
@@ -73,16 +72,24 @@
     50% { transform: translate(2px, -3px); text-shadow: 3px 0 cyan, -3px 0 red; }
     75% { transform: translate(0, 0); text-shadow: none; }
   }
-  
-  /* Сцена 5: Глитч (Смерть) */
-  #scene5 { background: #000; z-index: 6; }
-  #hacked-text { font-size: clamp(30px, 10vw, 70px); font-weight: 900; color: #ff0000; letter-spacing: 15px; text-shadow: 0 0 20px #ff0000; animation: shake 0.1s infinite; }
-  @keyframes shake { 0% { transform: translate(4px, 3px); } 100% { transform: translate(-4px, -3px); } }
 
-  /* Сцена 6: Финал */
-  #scene6 { background: #222; z-index: 7; }
-  #scene6 h1 { font-size: 40px; color: #00ff66; margin-bottom: 15px; }
-  #scene6 p { font-size: 18px; color: #ccc; max-width: 400px; line-height: 1.5; margin-bottom: 30px; }
+  /* Сцена 5: Ребут (Загрузка) */
+  #scene5 { background: #000; z-index: 6; color: #fff; }
+  .mi-logo { width: 80px; height: 80px; background: #ff6900; border-radius: 20px; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 40px; color: #fff; }
+  .spinner {
+    width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid #fff;
+    border-radius: 50%; animation: spin 1s linear infinite; margin-top: 20px;
+  }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  #reboot-text { font-size: 16px; color: #aaa; margin-top: 15px; font-family: sans-serif; }
+
+  /* Сцена 6: Черный экран */
+  #scene6 { background: #000; z-index: 7; }
+  
+  /* Сцена 7: Финал */
+  #scene7 { background: #222; z-index: 8; }
+  #scene7 h1 { font-size: 40px; color: #00ff66; margin-bottom: 15px; }
+  #scene7 p { font-size: 18px; color: #ccc; max-width: 400px; line-height: 1.5; margin-bottom: 30px; }
   button { background: #00ff66; color: #000; border: 0; padding: 15px 30px; font: inherit; font-weight: bold; cursor: pointer; border-radius: 10px; font-size: 16px; }
 </style>
 </head>
@@ -141,18 +148,23 @@
   <div id="timer">10</div>
 </div>
 
-<!-- Сцена 4: Redmi -->
+<!-- Сцена 4: Redmi (Ломающийся текст) -->
 <div id="scene4" class="layer hide">
-  <div id="redmi-text" class="scramble">ВАШИ ДАННЫЕ ПЕРЕДАНЫ НА УСТРОЙСТВО<br>REDMI NOTE 14</div>
+  <div id="redmi-text" class="scramble">УСТРОЙСТВО ПЕРЕЗАГРУЖАЕТСЯ...</div>
 </div>
 
-<!-- Сцена 5: Глитч -->
+<!-- Сцена 5: Ребут -->
 <div id="scene5" class="layer hide">
-  <div id="hacked-text">ВЗЛОМ</div>
+  <div class="mi-logo">Mi</div>
+  <div class="spinner"></div>
+  <div id="reboot-text">Загрузка системы...</div>
 </div>
 
-<!-- Сцена 6: Финал -->
-<div id="scene6" class="layer hide">
+<!-- Сцена 6: Черный экран -->
+<div id="scene6" class="layer hide"></div>
+
+<!-- Сцена 7: Финал -->
+<div id="scene7" class="layer hide">
   <h1>это пранк, пока</h1>
   <p>Ничего не взломано, деньги не списаны. Ты просто перешел по ссылке. Можешь проверить баланс в банке — всё на месте.</p>
   <button onclick="location.reload()">пройти заново</button>
@@ -211,7 +223,7 @@ function drawMatrix() {
 let matrixStarted = false;
 function startMatrix() { if(!matrixStarted) { matrixStarted = true; drawMatrix(); } }
 
-// --- СЦЕНАРИЙ ВЗЛОМА (10 СЕК) ---
+// --- СЦЕНАРИЙ ВЗЛОМА ---
 const logEl = document.getElementById("log");
 const progEl = document.getElementById("prog");
 const steps = [
@@ -233,16 +245,16 @@ function startHackSequence() {
   while (logEl.children.length > 6) logEl.removeChild(logEl.firstChild);
   progEl.style.width = Math.round(((idx + 1) / steps.length) * 100) + "%";
   if (navigator.vibrate) navigator.vibrate(30);
-  idx++; setTimeout(startHackSequence, 1100); // ~10 сек на сцену
+  idx++; setTimeout(startHackSequence, 1100); 
 }
 
-// --- СЦЕНА 2 (БАНК) 10 СЕК ---
+// --- СЦЕНА 2 (БАНК) 3 СЕК ---
 function showScene2() {
   document.getElementById('scene1').classList.add('hide');
   document.getElementById('scene2').classList.remove('hide');
   setTimeout(() => { document.getElementById('push').classList.add('show'); }, 100);
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  setTimeout(showScene3, 10000); 
+  setTimeout(showScene3, 3000); // 3 секунды
 }
 
 // --- СЦЕНА 3 (СИРЕНА) 10 СЕК ---
@@ -294,7 +306,7 @@ function showScene3() {
   }, 1000);
 }
 
-// --- СЦЕНА 4 (REDMI) 10 СЕК ---
+// --- СЦЕНА 4 (REDMI РЕБУТ) 3 + 3 СЕК ---
 function showScene4() {
   document.getElementById('scene3').classList.add('hide');
   if (sirenOsc) sirenOsc.stop(); 
@@ -302,46 +314,56 @@ function showScene4() {
   cancelAnimationFrame(alarmAnimId); 
   
   const s4 = document.getElementById('scene4');
+  const textEl = document.getElementById('redmi-text');
   s4.classList.remove('hide');
   
-  // Эффект ломающегося текста
-  const textEl = document.getElementById('redmi-text');
-  const originalText = "ВАШИ ДАННЫЕ ПЕРЕДАНЫ НА УСТРОЙСТВО REDMI NOTE 14";
-  const chars = "!@#$%^&*()_+{}|:<>?~";
-  let ticks = 0;
-  
-  const scrambleIntv = setInterval(() => {
+  // Этап 1: Устройство перезагружается (3 сек)
+  const origText1 = "УСТРОЙСТВО ПЕРЕЗАГРУЖАЕТСЯ...";
+  let ticks1 = 0;
+  const scrambleIntv1 = setInterval(() => {
     let result = "";
-    for (let i = 0; i < originalText.length; i++) {
-      if (Math.random() > 0.3 || ticks > 20) {
-        result += originalText[i];
-      } else {
-        result += chars[(Math.random() * chars.length) | 0];
-      }
+    for (let i = 0; i < origText1.length; i++) {
+      result += (Math.random() > 0.3 || ticks1 > 20) ? origText1[i] : "!@#$%^&*"[(Math.random() * 8) | 0];
     }
     textEl.innerHTML = result;
-    ticks++;
+    ticks1++;
   }, 50);
 
   setTimeout(() => {
-    clearInterval(scrambleIntv);
-    textEl.innerHTML = originalText;
-    showScene5();
-  }, 10000);
+    clearInterval(scrambleIntv1);
+    textEl.innerHTML = origText1;
+    
+    // Этап 2: Система безопасности (3 сек)
+    const origText2 = "СИСТЕМА БЕЗОПАСНОСТИ.<br>ПОЗВОНИТЕ В СЛУЖБУ 102";
+    textEl.innerHTML = origText2;
+    textEl.classList.add('scramble');
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+
+    setTimeout(() => {
+      // Переход к черному экрану / ребуту (4 сек)
+      s4.classList.add('hide');
+      showScene5();
+    }, 3000);
+  }, 3000);
 }
 
-// --- СЦЕНА 5 (ГЛИТЧ) ---
+// --- СЦЕНА 5 (РЕБУТ ЗАГРУЗКА) 4 СЕК ---
 function showScene5() {
-  document.getElementById('scene4').classList.add('hide');
-  if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
   document.getElementById('scene5').classList.remove('hide');
-  setTimeout(showScene6, 3000); 
-}
-
-// --- СЦЕНА 6 (ФИНАЛ) ---
-function showScene6() {
-  document.getElementById('scene5').classList.add('hide');
-  document.getElementById('scene6').classList.remove('hide');
+  if (navigator.vibrate) navigator.vibrate(100); // Мелкая вибрация
+  
+  setTimeout(() => {
+    // Резкий черный экран
+    document.getElementById('scene5').classList.add('hide');
+    document.getElementById('scene6').classList.remove('hide');
+    
+    // Через 1.5 секунды после черного экрана — финал
+    setTimeout(() => {
+      document.getElementById('scene6').classList.add('hide');
+      document.getElementById('scene7').classList.remove('hide');
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    }, 1500); // Общее время черного экрана = 1.5 сек
+  }, 2500); // Общее время загрузки = 2.5 сек
 }
 </script>
 </body>
