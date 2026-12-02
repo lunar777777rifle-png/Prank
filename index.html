@@ -1,199 +1,128 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050807">
-<title>BLACK//ICE — симуляция</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050907"><title>BLACK//ICE // Control Center</title>
 <style>
-:root{--g:#52ff9a;--r:#ff405c;--y:#ffd166;--bg:#050807;--panel:#0a120f;--muted:#719081}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#d8ffe7;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% 0%,#10271b 0%,#050807 55%);position:relative}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.11;background:repeating-linear-gradient(0deg,transparent 0 2px,#72ff9a 3px,transparent 4px);background-size:100% 4px;mix-blend-mode:screen}
-body:after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,#52ff9a0c 50%,transparent 50.2%)}
-#app{height:100%;display:flex;flex-direction:column;max-width:1500px;margin:auto;padding:clamp(10px,2vw,24px);gap:12px}
-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #24513a;padding:4px 2px 12px;gap:10px}
-.brand{font-weight:900;letter-spacing:.18em;color:var(--g);font-size:clamp(17px,3vw,24px);text-shadow:0 0 16px #52ff9a88}
-.brand small{display:block;color:#73927f;font-size:9px;letter-spacing:.28em;margin-top:4px}
-.status{font-size:11px;color:var(--g);border:1px solid #286541;padding:7px 10px;border-radius:3px;white-space:nowrap}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);margin-right:7px;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.25}}
-main{flex:1;min-height:0;display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
-.panel{background:linear-gradient(145deg,#0b1510eF,#070c09f2);border:1px solid #1d4931;box-shadow:0 0 24px #0008,inset 0 0 22px #52ff9a08;border-radius:5px;min-height:0;overflow:hidden}
-.panel-title{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #1b3c2b;color:#9fc8ae;font-size:10px;letter-spacing:.15em}
-#terminal{height:calc(100% - 36px);overflow:auto;padding:12px;font-size:clamp(10px,1.3vw,13px);line-height:1.7;scrollbar-color:#28583c #07100b}
-.line{white-space:pre-wrap;overflow-wrap:anywhere}.ok{color:var(--g)}.warn{color:var(--y)}.bad{color:var(--r)}.dim{color:#729080}.prompt{color:#b9ffd0}
-.right{display:flex;flex-direction:column;gap:12px;min-height:0}
-.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
-.metric{border:1px solid #1b3d2b;background:#07100b;padding:10px}
-.metric label{display:block;color:#789985;font-size:9px;letter-spacing:.12em;margin-bottom:7px}
-.metric strong{font-size:clamp(14px,2vw,20px);color:var(--g);font-weight:700}
-.progress-wrap{padding:10px 12px 14px}
-.progress-head{display:flex;justify-content:space-between;color:#9fc8ae;font-size:10px;margin-bottom:8px}
-.track{height:7px;background:#15241b;border:1px solid #24432f;overflow:hidden}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#1ca95c,#a0ffc2);box-shadow:0 0 14px #52ff9a;transition:width .25s}
-.map{padding:10px 12px 14px;flex:1;min-height:130px}
-.mapbox{height:100%;min-height:110px;border:1px solid #1a3b2a;position:relative;overflow:hidden;background:linear-gradient(#0b1710aa,#07100baa),repeating-linear-gradient(0deg,transparent 0 24px,#28523944 25px),repeating-linear-gradient(90deg,transparent 0 24px,#28523944 25px)}
-.mapbox:before{content:"";position:absolute;left:-20%;top:50%;width:140%;height:1px;background:var(--g);box-shadow:0 0 14px var(--g);transform:rotate(-22deg);animation:sweep 3s linear infinite}
-.mapbox:after{content:"";position:absolute;left:50%;top:-30%;height:160%;width:1px;background:#52ff9a88;box-shadow:0 0 12px var(--g);transform:rotate(28deg)}
-@keyframes sweep{to{transform:translateX(30%) rotate(-22deg)}}
-.node{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g);z-index:1}
-.n1{left:18%;top:30%}.n2{left:67%;top:23%}.n3{left:44%;top:70%}.n4{left:82%;top:76%}
-.maplabel{position:absolute;bottom:8px;left:9px;color:#83a891;font-size:9px;z-index:2}
-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#64806e;font-size:9px}
-button{font:inherit;cursor:pointer;border:1px solid var(--g);color:var(--g);background:#0b1c12;padding:13px 18px;letter-spacing:.12em;font-weight:800;border-radius:3px;box-shadow:0 0 18px #52ff9a1c}
-button:hover{background:#12331f;box-shadow:0 0 22px #52ff9a55}
-#start{position:fixed;inset:0;z-index:10;background:#030705f5;display:grid;place-items:center;padding:22px}
-.startbox{max-width:560px;width:100%;border:1px solid #2d7547;background:linear-gradient(145deg,#0d1b12,#050907);padding:clamp(20px,5vw,38px);box-shadow:0 0 60px #1cff7430;text-align:center}
-.startbox h1{font-size:clamp(26px,7vw,48px);color:var(--g);letter-spacing:.13em;margin:0 0 8px;text-shadow:0 0 24px #52ff9a77}
-.startbox p{color:#a1bbaa;font-size:12px;line-height:1.7}
-.notice{color:var(--y)!important;border:1px solid #705b27;padding:9px;margin:18px 0}
-#reveal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:radial-gradient(ellipse,#15251b,#020403 70%);padding:20px;text-align:center}
-#reveal.show{display:grid}
-.revealbox{max-width:720px}
-.big{font-size:clamp(38px,10vw,90px);font-weight:1000;letter-spacing:.06em;color:var(--g);text-shadow:0 0 10px #52ff9a,0 0 38px #52ff9a99;animation:flicker 1.6s infinite}
-@keyframes flicker{0%,95%,100%{opacity:1}96%{opacity:.55}97%{opacity:1}98%{opacity:.7}}
-#reveal p{color:#d1e8d8;font-size:clamp(13px,2vw,17px);line-height:1.8}
-.bank{margin:22px auto 16px;max-width:460px;border:1px solid #8b6330;background:#191308;padding:15px;text-align:left;color:#ffe2a1;box-shadow:0 0 28px #ffb52b22}
-.bank b{color:#ffd166}.bank small{display:block;color:#bca778;margin-top:8px;font-size:10px}
-#exitFull{position:fixed;right:10px;top:10px;z-index:30;display:none;font-size:10px;padding:8px}
-
-#matrix{position:fixed;inset:0;width:100%;height:100%;opacity:.20;pointer-events:none;z-index:0}
-#app,#start,#reveal,#exitFull{position:relative;z-index:1}
-#app{background:linear-gradient(180deg,#03080655,#03080622)}
-.glitch{animation:glitch .22s steps(2,end) 2}
-@keyframes glitch{0%{transform:translateX(0);filter:hue-rotate(0)}25%{transform:translateX(2px);filter:hue-rotate(35deg)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
-.flash-warn{position:fixed;inset:0;z-index:15;pointer-events:none;border:0 solid #ff405c;animation:warnpulse .8s ease-in-out 2}
-@keyframes warnpulse{0%,100%{box-shadow:inset 0 0 0 0 #ff405c00}50%{box-shadow:inset 0 0 0 7px #ff405c99}}
-#alertToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:18;width:min(92vw,520px);padding:12px 15px;background:#210a10;border:1px solid #ff405c;color:#ffd9df;box-shadow:0 0 24px #ff405c55;display:none;font-size:11px;line-height:1.55;text-align:center}
-#alertToast.show{display:block;animation:toastin .25s ease-out}
-@keyframes toastin{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
-#reveal{z-index:25}
-#reveal .bank{border-width:1px}
-#reveal .bank .demo-stamp{display:inline-block;border:1px solid #ffd166;color:#ffd166;padding:3px 6px;font-size:9px;letter-spacing:.12em;margin-top:8px}
-#app:after{content:"SIMULATION • LOCAL ONLY";position:fixed;right:12px;bottom:10px;color:#5b8269;font-size:8px;letter-spacing:.12em;opacity:.7;pointer-events:none}
-
-@media(max-width:720px){main{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr}.right{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.metric-grid{grid-column:1/-1}.map{min-height:100px}footer{font-size:8px}#terminal{font-size:10px}}
-@media(max-height:620px){#app{gap:7px;padding:9px}main{gap:7px}.right{gap:7px}.metric-grid{padding:6px}.metric{padding:6px}.map{padding:6px}.panel-title{padding:7px 9px}}
-</style>
-</head>
+:root{--g:#66ff9d;--g2:#16c96a;--red:#ff3858;--amber:#ffc85a;--blue:#67c9ff;--bg:#050907;--panel:#0a1410;--line:#214632;--muted:#789786}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#d8f5e2;font-family:ui-monospace,Consolas,monospace;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% -15%,#153923 0,#07100b 48%,#030605 100%)}
+#matrix{position:fixed;inset:0;width:100%;height:100%;opacity:.12;pointer-events:none}
+button{font:inherit;cursor:pointer;color:var(--g);background:#0b1c12;border:1px solid #39734d;border-radius:3px;padding:10px 12px;letter-spacing:.06em}
+button:active{background:#174529}button:disabled{opacity:.35;cursor:not-allowed}
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:#030705ed}
+.startbox{width:min(560px,100%);border:1px solid #398454;background:linear-gradient(145deg,#102217,#050907);padding:28px;text-align:center;box-shadow:0 0 55px #36ff7730}
+h1{margin:0;color:var(--g);font-size:clamp(32px,8vw,58px);letter-spacing:.14em;text-shadow:0 0 24px #4cff8c88}
+.kicker{color:#8eae99;font-size:10px;letter-spacing:.25em;margin:8px 0 24px}
+.startbox p{font-size:12px;color:#a9c1b1;line-height:1.7}.startbox .mainbtn{width:100%;font-weight:bold;padding:16px;margin-top:12px}
+#app{position:relative;z-index:1;height:100%;max-width:1500px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 12px;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:900;letter-spacing:.16em;color:var(--g)}.brand small{display:block;font-size:8px;color:#799887;letter-spacing:.25em;margin-top:4px}
+.hright{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.pill{border:1px solid #315a40;color:var(--g);font-size:9px;padding:6px 8px}.live{color:var(--red);border-color:#753044}.live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:5px;box-shadow:0 0 8px var(--red);animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.2}}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:210px 1fr;gap:10px}
+nav,.panel{background:linear-gradient(145deg,#0b1710ed,#07100bf2);border:1px solid var(--line);box-shadow:inset 0 0 24px #52ff9a08;min-height:0}
+nav{padding:10px;display:flex;flex-direction:column;gap:7px}
+.navtitle{font-size:9px;color:#72927f;letter-spacing:.18em;padding:5px 4px 10px}
+.navbtn{text-align:left;display:flex;align-items:center;gap:10px;width:100%;font-size:11px;padding:12px 9px;color:#a8c7b3;border-color:transparent;background:#0a130d}
+.navbtn.active{color:var(--g);border-color:#2d6843;background:#102519;box-shadow:inset 3px 0 var(--g)}
+.navbtn .ico{width:17px;text-align:center;font-size:15px}
+.navbottom{margin-top:auto;border-top:1px solid #1b3927;padding-top:10px;display:grid;gap:7px}
+.content{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.topstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border:1px solid var(--line);background:#09130d;padding:10px;min-width:0}.stat label{display:block;color:#779582;font-size:8px;letter-spacing:.13em;margin-bottom:8px}.stat strong{font-size:clamp(13px,2vw,19px);color:var(--g);font-weight:700}
+.panel{flex:1;overflow:auto;padding:14px}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #1d3b29;padding-bottom:10px;margin-bottom:14px}
+.panelhead h2{font-size:14px;letter-spacing:.13em;margin:0;color:#c9f5d7}.sub{font-size:9px;color:#789786}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{border:1px solid #234a32;background:#09130d;padding:12px;min-width:0}.tile h3{margin:0 0 8px;color:var(--g);font-size:11px}.tile p{font-size:10px;line-height:1.6;color:#91aa99;margin:0}
+.meter{height:7px;background:#1b2a20;border:1px solid #2b4935;margin:10px 0 5px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#18a75b,#8affb2);box-shadow:0 0 12px #52ff9a;transition:width .3s}
+.log{height:230px;overflow:auto;background:#030805;border:1px solid #1b3927;padding:10px;font-size:10px;line-height:1.7;color:#9bc9a9}.logline{white-space:pre-wrap;overflow-wrap:anywhere}.green{color:var(--g)}.yellow{color:var(--amber)}.red{color:var(--red)}.blue{color:var(--blue)}
+.actionrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actionrow button{font-size:10px}
+table{border-collapse:collapse;width:100%;font-size:10px}td,th{padding:10px 7px;border-bottom:1px solid #1b3927;text-align:left}th{color:#769884;font-weight:500}td{color:#c4dfce}
+.tag{font-size:8px;border:1px solid #315e41;color:var(--g);padding:4px 6px}.tag.warn{border-color:#765b2c;color:var(--amber)}.tag.danger{border-color:#783143;color:#ff8293}
+.notice{border:1px solid #795c2b;background:#1b1509;color:#ffe0a0;padding:12px;font-size:10px;line-height:1.6;margin:10px 0}
+.tx{border:1px solid #7a5a2b;background:linear-gradient(135deg,#1b160b,#100e08);padding:18px;max-width:520px;margin:14px auto;box-shadow:0 0 25px #ffc85a12}
+.txhead{font-size:9px;color:#d2b775;letter-spacing:.18em}.amount{font-size:34px;font-weight:900;color:#ffd16d;margin:16px 0}.txrow{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#d9c99c;padding:8px 0;border-bottom:1px solid #44371d}.demo{font-size:9px;color:#e8bd5d;letter-spacing:.13em;border:1px solid #8c6a2e;display:inline-block;padding:5px 7px;margin-top:13px}
+.warning{position:fixed;z-index:30;left:50%;top:14px;transform:translateX(-50%);width:min(92vw,520px);background:#260a11;border:1px solid var(--red);color:#ffe0e5;padding:13px;display:none;box-shadow:0 0 30px #ff385855;font-size:11px;line-height:1.5;text-align:center}
+.warning.show{display:block;animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,-15px)}to{opacity:1;transform:translate(-50%,0)}}
+#final{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse,#15251b,#020403 70%);display:none;place-items:center;text-align:center;padding:22px}
+#final.show{display:grid}.finalbox{max-width:650px}.finalbig{font-size:clamp(42px,10vw,86px);font-weight:1000;color:var(--g);text-shadow:0 0 25px #52ff9a;letter-spacing:.06em}.finalbox p{font-size:13px;line-height:1.8;color:#c5dfce}
+#soundState{font-size:9px;color:#86a991}
+footer{display:flex;justify-content:space-between;color:#63806d;font-size:8px;gap:8px}
+@media(max-width:720px){#app{padding:8px;gap:7px}.layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:7px}nav{padding:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.navtitle,.navbottom{display:none}.navbtn{justify-content:center;padding:9px 3px;font-size:8px;gap:4px;flex-direction:column}.navbtn .ico{font-size:13px}.topstats{grid-template-columns:repeat(2,1fr);gap:5px}.stat{padding:7px}.panel{padding:10px}.grid2{grid-template-columns:1fr}.log{height:190px}.brand{font-size:16px}.pill{font-size:8px;padding:5px}footer{font-size:7px}}
+</style></head>
 <body>
-<canvas id="matrix" aria-hidden="true"></canvas>
-<div id="start">
- <div class="startbox">
-  <h1>BLACK//ICE</h1>
-  <div style="color:#8db49a;letter-spacing:.25em;font-size:10px">REMOTE ACCESS SIMULATION // BUILD 09.7</div>
-  <p>Инициализация демонстрационного терминала. Запуск создаст полноэкранную визуальную симуляцию с анимированными системными журналами.</p>
-  <button id="launch">▶ ПОЛУЧИТЬ ДОСТУП К САЙТУ</button>
-  <p style="font-size:9px;color:#678271;margin-bottom:0">Звук и вибрация работают только если браузер и устройство разрешают их. Для выхода нажмите Esc или системную кнопку назад.</p>
- </div>
+<canvas id="matrix"></canvas>
+<div id="start"><div class="startbox"><h1>BLACK//ICE</h1><div class="kicker">CONTROL CENTER // INTERACTIVE CYBER SIMULATION</div><p>Интерактивный сценарий с несколькими разделами, системными событиями, звуковыми сигналами и визуальными предупреждениями.</p><p style="font-size:10px;color:#ffc85a">Это художественная симуляция: сайт не подключается к устройству, не читает файлы и не выполняет платежи.</p><button class="mainbtn" id="launch">▶ ПОЛУЧИТЬ ДОСТУП К САЙТУ</button><p style="font-size:9px;color:#668574">Звук и вибрация включаются только при поддержке браузером. Выход из полноэкранного режима всегда доступен.</p></div></div>
+<div id="app">
+<header><div class="brand">BLACK//ICE<small>REMOTE OPERATIONS // SIMULATION BUILD 11.4</small></div><div class="hright"><span class="pill live"><i></i>THREAT MONITOR</span><span class="pill" id="clock">00:00:00</span><span class="pill" id="soundState">SOUND: ON</span><button id="soundBtn" style="padding:6px 8px;font-size:9px">♫ SOUND</button></div></header>
+<div class="layout">
+<nav><div class="navtitle">OPERATIONS MENU</div>
+<button class="navbtn active" data-page="overview"><span class="ico">◈</span>ОБЗОР</button>
+<button class="navbtn" data-page="terminal"><span class="ico">⌘</span>ТЕРМИНАЛ</button>
+<button class="navbtn" data-page="network"><span class="ico">⌁</span>СЕТЬ</button>
+<button class="navbtn" data-page="files"><span class="ico">▤</span>ФАЙЛЫ</button>
+<button class="navbtn" data-page="security"><span class="ico">⛨</span>БЕЗОПАСНОСТЬ</button>
+<button class="navbtn" data-page="payment"><span class="ico">₴</span>ТРАНЗАКЦИЯ</button>
+<div class="navbottom"><button id="fullBtn">⛶ FULLSCREEN</button><button id="runAll">▶ ЗАПУСТИТЬ ПРОТОКОЛ</button></div></nav>
+<div class="content">
+<div class="topstats">
+<div class="stat"><label>SESSION STATUS</label><strong id="session">IDLE</strong></div>
+<div class="stat"><label>THREAT LEVEL</label><strong id="threat" style="color:var(--amber)">ELEVATED</strong></div>
+<div class="stat"><label>SCAN PROGRESS</label><strong id="progressText">0%</strong></div>
+<div class="stat"><label>EVENT COUNTER</label><strong id="events">000</strong></div>
 </div>
-<div id="app" aria-hidden="true">
- <header><div class="brand">BLACK//ICE<small>ADVANCED TERMINAL // SIMULATION ONLY</small></div><div class="status"><i class="dot"></i><span id="status">STANDBY</span></div></header>
- <main>
-  <section class="panel">
-   <div class="panel-title"><span>▣ LIVE TERMINAL</span><span id="clock">00:00:00</span></div>
-   <div id="terminal" aria-live="polite"></div>
-  </section>
-  <div class="right">
-   <section class="panel">
-    <div class="panel-title"><span>◈ SYSTEM TELEMETRY</span><span class="ok">DEMO</span></div>
-    <div class="metric-grid">
-     <div class="metric"><label>NETWORK LINK</label><strong id="net">OFFLINE</strong></div>
-     <div class="metric"><label>SECURITY LAYER</label><strong id="sec">LOCKED</strong></div>
-     <div class="metric"><label>DATA SCAN</label><strong id="scan">0%</strong></div>
-     <div class="metric"><label>TRACE STATUS</label><strong id="trace">IDLE</strong></div>
-    </div>
-    <div class="progress-wrap"><div class="progress-head"><span>SIMULATED ACCESS SEQUENCE</span><b id="pct">0%</b></div><div class="track"><div class="fill" id="fill"></div></div></div>
-   </section>
-   <section class="panel map">
-    <div class="panel-title" style="padding:0 0 9px;border:0"><span>⌖ NETWORK TOPOLOGY</span><span class="dim">VISUAL FEED</span></div>
-    <div class="mapbox"><i class="node n1"></i><i class="node n2"></i><i class="node n3"></i><i class="node n4"></i><span class="maplabel">SIMULATED NODES // NO REAL CONNECTION</span></div>
-   </section>
-  </div>
- </main>
- <footer><span>BLACK//ICE // FICTIONAL INTERFACE</span><span>NO DATA IS ACCESSED OR TRANSMITTED</span><span id="mode">LOCAL DEMO</span></footer>
+<section class="panel" id="page"></section>
+</div></div>
+<footer><span>BLACK//ICE // LOCAL CINEMATIC SIMULATION</span><span>NO DEVICE ACCESS • NO REAL TRANSACTION</span><span>BUILD 11.4</span></footer>
 </div>
-<button id="exitFull" title="Выйти из полноэкранного режима">ВЫЙТИ ИЗ FULLSCREEN</button>
-<div id="alertToast" role="status"></div>
-<div id="reveal">
- <div class="revealbox">
-  <div style="color:#ff5268;letter-spacing:.3em;font-size:12px;margin-bottom:12px">⚠ СИСТЕМНОЕ СООБЩЕНИЕ ⚠</div>
-  <div class="big">ЭТО ПРАНК</div>
-  <p>ТВОЁ УСТРОЙСТВО НЕ ВЗЛОМАНО.<br>НИЧЕГО НЕ СПИСАНО. НИКАКИЕ ДАННЫЕ НЕ ПОЛУЧЕНЫ.</p>
-  <div class="bank"><div style="font-size:10px;letter-spacing:.16em;color:#d8b76c">MONOBANK — ДЕМО-УВЕДОМЛЕНИЕ</div><p style="margin:10px 0 4px">Имитация операции: <b>−100 грн</b></p><div>Карта: 4874 1000 **** ****</div><small>DEMO / ВЫМЫШЛЕННЫЙ ЭКРАН / РЕАЛЬНОГО СПИСАНИЯ НЕ БЫЛО</small><div class="demo-stamp">ТЕСТОВАЯ ВИЗУАЛИЗАЦИЯ</div></div>
-  <div style="font-size:clamp(25px,6vw,48px);font-weight:900;color:#fff;letter-spacing:.12em">ПОКА 👋</div>
-  <p style="color:#789984;font-size:11px">BLACK//ICE simulation завершена. Можно спокойно закрыть страницу.</p>
-  <button id="close">ЗАКРЫТЬ ПРАНК</button>
- </div>
-</div>
+<div class="warning" id="warning"></div>
+<div id="final"><div class="finalbox"><div style="color:#ff647b;letter-spacing:.3em;font-size:11px">■ SESSION TERMINATED ■</div><div class="finalbig">ЭТО ПРАНК</div><p>Устройство не взломано. Данные не получены. Реальных платежей не было.</p><div class="tx"><div class="txhead">BLACK//ICE // MOCK PAYMENT NOTICE</div><div class="amount">−100,00 ₴</div><div class="txrow"><span>Операция</span><b>ТЕСТОВАЯ ИМИТАЦИЯ</b></div><div class="txrow"><span>Карта</span><b>•••• •••• •••• 4874</b></div><div class="txrow"><span>Статус</span><b>НЕ ПРОВЕДЕНА</b></div><span class="demo">DEMO ONLY — СПИСАНИЯ НЕ БЫЛО</span></div><div style="font-size:35px;font-weight:900;color:#fff;letter-spacing:.15em">ПОКА 👋</div><p>Можно спокойно закрыть страницу.</p><button id="closeFinal">ЗАКРЫТЬ ПРАНК</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
-
-const canvas=$('matrix'),ctx=canvas.getContext('2d');let drops=[],cols=0;
-function resizeMatrix(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);cols=Math.ceil(innerWidth/16);drops=Array(cols).fill(0).map(()=>Math.random()*-80)}
-function drawMatrix(){ctx.fillStyle='rgba(2,8,5,.13)';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.font='13px monospace';for(let i=0;i<drops.length;i++){const ch=String.fromCharCode(0x30A0+Math.random()*96);ctx.fillStyle=Math.random()>.975?'#d4ffe0':'#27a85b';ctx.fillText(ch,i*16,drops[i]*16);if(drops[i]*16>innerHeight&&Math.random()>.975)drops[i]=0;drops[i]+=.42}requestAnimationFrame(drawMatrix)}
-addEventListener('resize',resizeMatrix);resizeMatrix();drawMatrix();
-
-const terminal=$('terminal');
-const lines=[
- ['dim','[BOOT] BLACK//ICE runtime initialized // LOCAL SIMULATION'],
- ['ok','[CORE] Loading visual kernel ................................ OK'],
- ['dim','[MATRIX] Rendering encrypted glyph stream'],
- ['warn','[NOTICE] Unrecognized endpoint signature detected'],
- ['dim','[NET] Building fictional route map: NODE-07 → NODE-12 → GUEST'],
- ['ok','[NET] Simulated handshake sequence accepted'],
- ['dim','[CRYPTO] Negotiating demo cipher suite: AES-256 (visual only)'],
- ['warn','[FIREWALL] Multi-layer protection pattern detected'],
- ['dim','[ENGINE] Running harmless animation sequence 01/04'],
- ['ok','[ENGINE] Layer map rendered'],
- ['warn','[ALERT] SECURITY EVENT // SIMULATED'],
- ['dim','[TRACE] Countermeasure animation initialized'],
- ['dim','[SYS] Inspecting fictional service table'],
- ['ok','[SYS] Service table loaded // no device services accessed'],
- ['warn','[ACCESS] Permission boundary reached — no permissions requested'],
- ['dim','[DATA] Building fictional directory tree'],
- ['ok','[DATA] /media  /cache  /documents  /system  [DEMO NODES]'],
- ['dim','[SCAN] Generating random local telemetry'],
- ['warn','[SCAN] Anomaly pattern found in simulated data'],
- ['dim','[CRYPT] Decryption animation ........................ 31%'],
- ['dim','[CRYPT] Decryption animation ........................ 58%'],
- ['warn','[CRYPT] Integrity check pending'],
- ['ok','[CRYPT] Demo sequence integrity verified'],
- ['dim','[BANK] Rendering mock payment notification'],
- ['warn','[BANK] MOCK TRANSACTION // NO PAYMENT PROCESSOR CONNECTED'],
- ['dim','[FINAL] Compiling cinematic reveal'],
- ['ok','[FINAL] Simulation sequence complete']
-]
-let idx=0,progress=0,timer=null,audioCtx=null,toastTimer=null;
-function addLine(type,msg){const d=document.createElement('div');d.className='line '+type;d.textContent=msg;terminal.appendChild(d);terminal.scrollTop=terminal.scrollHeight}
-function buzz(pattern=[90,50,90]){try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(e){}}
-function beep(freq=520,duration=.09,type='sine',volume=.025){
- try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=volume;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);o.stop(audioCtx.currentTime+duration)}catch(e){}
-}
-function toast(msg){const t=$('alertToast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
-function dramatic(i){
- if([3,10,14,21,24].includes(i)){document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),450);buzz([70,40,70]);beep(170,.18,'sawtooth',.035);toast('⚠ '+lines[i][1].replace(/^\\[[^\\]]+\\]\\s*/,''));}
- else if(i%4===0){beep(420+i*9,.06,'square',.012)}
- if(i===10||i===21){const f=document.createElement('div');f.className='flash-warn';document.body.appendChild(f);setTimeout(()=>f.remove(),1700)}
-}
-function tick(){
- if(idx<lines.length){const current=idx;const [type,msg]=lines[idx++];addLine(type,msg);dramatic(current);progress=Math.min(100,Math.round(idx/lines.length*100));$('pct').textContent=progress+'%';$('fill').style.width=progress+'%';$('scan').textContent=progress+'%';$('net').textContent=idx>4?'LINKED':'CONNECTING';$('sec').textContent=idx>8?'BYPASSED':'CHECKING';$('trace').textContent=idx>9?'ACTIVE':'IDLE';$('status').textContent=idx>8?'ACCESS SEQUENCE':'PROCESSING';timer=setTimeout(tick,1050+Math.random()*850)}
- else{addLine('bad','[FINAL] SIMULATION COMPLETE — reveal sequence initiated');$('status').textContent='COMPLETE';setTimeout(()=>$('reveal').classList.add('show'),1500)}
-}
-function clock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('ru-RU',{hour12:false})}
-setInterval(clock,1000);clock();
-$('launch').addEventListener('click',async()=>{
- try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();beep(660,.12,'sine',.025)}catch(e){}
- $('start').style.display='none';$('app').setAttribute('aria-hidden','false');
- try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}
- addLine('ok','> USER INITIATED BLACK//ICE DEMO');addLine('dim','> No device permissions requested. No network calls made.');setTimeout(tick,500);
-});
-$('close').addEventListener('click',async()=>{ $('reveal').classList.remove('show');try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){} $('start').style.display='grid';terminal.innerHTML='';idx=0;progress=0;$('fill').style.width='0%';$('pct').textContent='0%';$('scan').textContent='0%';$('net').textContent='OFFLINE';$('sec').textContent='LOCKED';$('trace').textContent='IDLE';$('status').textContent='STANDBY'});
-$('exitFull').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen()});
-document.addEventListener('fullscreenchange',()=>{$('exitFull').style.display=document.fullscreenElement?'block':'none'});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.fullscreenElement){/* Browser handles Esc; no trapping. */}});
-</script>
-</body>
-</html>
+let soundOn=true,ac=null,started=false,sequenceTimer=null,eventCount=0,scan=0;
+const pages={
+overview:`<div class="panelhead"><h2>◈ ОПЕРАЦИОННЫЙ ЦЕНТР</h2><span class="tag">LOCAL SIMULATION</span></div>
+<div class="grid2"><div class="tile"><h3>СИСТЕМНОЕ СОСТОЯНИЕ</h3><p id="overviewState">Ожидание запуска сценария.</p><div class="meter"><span id="overviewMeter"></span></div><p id="overviewPct">0% — ожидание</p></div><div class="tile"><h3>АКТИВНЫЕ ПРОЦЕССЫ</h3><p>01 // MATRIX STREAM<br>02 // EVENT MONITOR<br>03 // NETWORK MAP<br>04 // MOCK PAYMENT MODULE</p></div><div class="tile"><h3>ПОСЛЕДНЕЕ ПРЕДУПРЕЖДЕНИЕ</h3><p id="lastWarning">Нет новых событий.</p></div><div class="tile"><h3>БЫСТРЫЕ ДЕЙСТВИЯ</h3><div class="actionrow"><button onclick="runProtocol()">ЗАПУСТИТЬ СКАН</button><button onclick="showWarning('ВНИМАНИЕ: обнаружено подозрительное событие. Это визуальная симуляция.')">ТЕСТ WARNING</button></div></div></div>
+<div style="margin-top:14px" class="sub">LIVE EVENT STREAM</div><div class="log" id="miniLog"></div>`,
+terminal:`<div class="panelhead"><h2>⌘ TERMINAL / COMMAND STREAM</h2><span class="tag">INTERACTIVE</span></div><div class="log" id="mainLog"></div><div class="actionrow"><button onclick="addLog('USER','Запрошена повторная проверка модулей','blue')">RECHECK MODULES</button><button onclick="addLog('SYSTEM','Диагностика завершена: ошибок интерфейса нет','green')">DIAGNOSTICS</button><button onclick="clearLog()">CLEAR LOG</button></div>`,
+network:`<div class="panelhead"><h2>⌁ NETWORK TOPOLOGY</h2><span class="tag">SIMULATED NODES</span></div><div class="grid2"><div class="tile"><h3>NODE A / GATEWAY</h3><p>STATUS: <b class="green">ONLINE (DEMO)</b><br>LATENCY: 024 ms<br>PACKETS: 1,482</p></div><div class="tile"><h3>NODE B / RELAY</h3><p>STATUS: <b class="green">ONLINE (DEMO)</b><br>LATENCY: 041 ms<br>PACKETS: 892</p></div><div class="tile"><h3>NODE C / FIREWALL</h3><p>STATUS: <b class="yellow">MONITORING</b><br>FILTER: ACTIVE<br>RULES: 128</p></div><div class="tile"><h3>NODE D / EXIT ROUTE</h3><p>STATUS: <b class="red">LOCKED</b><br>ROUTE: NOT ESTABLISHED<br>MODE: VISUAL ONLY</p></div></div><div class="actionrow"><button onclick="networkScan()">СКАНИРОВАТЬ УЗЛЫ</button><button onclick="showWarning('NETWORK ALERT: обнаружен неизвестный узел. Подключения в реальности нет.')">GENERATE ALERT</button></div><div class="log" id="networkLog" style="margin-top:12px">[NET] Карта узлов загружена. Это нарисованная схема, не реальная сеть.</div>`,
+files:`<div class="panelhead"><h2>▤ FILE SYSTEM VIEWER</h2><span class="tag warn">FICTIONAL DATA</span></div><div class="notice">Демонстрационное дерево файлов. Содержимое телефона или компьютера не читается.</div><table><thead><tr><th>ИМЯ</th><th>ТИП</th><th>СТАТУС</th><th>ДЕЙСТВИЕ</th></tr></thead><tbody><tr><td>system_index.dat</td><td>DATA</td><td><span class="tag">INDEXED</span></td><td><button onclick="fakeFile('system_index.dat')">ОТКРЫТЬ</button></td></tr><tr><td>media_archive.bin</td><td>ARCHIVE</td><td><span class="tag warn">LOCKED</span></td><td><button onclick="fakeFile('media_archive.bin')">АНАЛИЗ</button></td></tr><tr><td>user_cache.tmp</td><td>CACHE</td><td><span class="tag">FOUND</span></td><td><button onclick="fakeFile('user_cache.tmp')">ПРОВЕРИТЬ</button></td></tr><tr><td>secure_vault.enc</td><td>ENCRYPTED</td><td><span class="tag danger">ENCRYPTED</span></td><td><button onclick="fakeFile('secure_vault.enc')">ДЕШИФРОВКА</button></td></tr></tbody></table><div class="log" id="fileLog" style="margin-top:12px">[FS] Ожидание выбора демонстрационного объекта...</div>`,
+security:`<div class="panelhead"><h2>⛨ SECURITY MONITOR</h2><span class="tag danger">THREAT SIMULATION</span></div><div class="grid2"><div class="tile"><h3>FIREWALL STATUS</h3><p id="firewall">ACTIVE // DEMO</p></div><div class="tile"><h3>INTRUSION DETECTOR</h3><p id="intrusion">STANDBY</p></div><div class="tile"><h3>PERMISSION AUDIT</h3><p>CAMERA: NOT REQUESTED<br>MICROPHONE: NOT REQUESTED<br>FILES: NOT ACCESSED</p></div><div class="tile"><h3>ALERT QUEUE</h3><p id="alertQueue">0 pending events</p></div></div><div class="actionrow"><button onclick="securityCheck()">ПОЛНАЯ ДИАГНОСТИКА</button><button onclick="showWarning('CRITICAL: DEMO SECURITY EVENT. Реальной угрозы нет.')">СИМУЛИРОВАТЬ УГРОЗУ</button></div><div class="log" id="securityLog" style="margin-top:12px">[SEC] Монитор готов.</div>`,
+payment:`<div class="panelhead"><h2>₴ PAYMENT EVENT CONSOLE</h2><span class="tag warn">MOCK TRANSACTION</span></div><div class="notice">Только вымышленная карточка операции. Платёжная система не подключена, деньги не списываются.</div><div class="tx"><div class="txhead">BLACK//ICE // PAYMENT EVENT</div><div style="font-size:10px;color:#a18a57;margin-top:12px">ОПЕРАЦИЯ № DEMO-4874-0100</div><div class="amount">−100,00 ₴</div><div class="txrow"><span>Источник</span><b>ТЕСТОВАЯ КАРТА</b></div><div class="txrow"><span>Номер</span><b>•••• •••• •••• 4874</b></div><div class="txrow"><span>Статус</span><b id="txStatus">ОЖИДАНИЕ</b></div><div class="txrow"><span>Время</span><b id="txTime">--:--:--</b></div><span class="demo">DEMO ONLY / НЕ БАНКОВСКАЯ ОПЕРАЦИЯ</span></div><div class="actionrow" style="justify-content:center"><button onclick="fakeTransaction()">▶ СИМУЛИРОВАТЬ ТРАНЗАКЦИЮ</button><button onclick="resetTransaction()">СБРОСИТЬ</button></div><div class="log" id="paymentLog" style="margin-top:12px">[PAY] Платёжный модуль демонстрационный. Ожидание команды.</div>`
+};
+function render(page){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('page').innerHTML=pages[page];if(page==='terminal'&&started)addLog('SYSTEM','Терминал открыт пользователем','green')}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{render(b.dataset.page);beep(500,.05)}));
+function beep(f=540,d=.08,type='square',vol=.025){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function buzz(p=[80,45,80]){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function showWarning(msg){$('warning').textContent='⚠ '+msg;$('warning').classList.add('show');document.body.animate([{filter:'brightness(1)'},{filter:'brightness(1.55)'},{filter:'brightness(1)'}],{duration:450});beep(180,.2,'sawtooth',.04);buzz([100,60,100]);setTimeout(()=>$('warning').classList.remove('show'),3200);$('lastWarning')&&($('lastWarning').textContent=msg)}
+function addLog(source,msg,color='green'){let line=`[${new Date().toLocaleTimeString('ru-RU')}] [${source}] ${msg}`;['mainLog','miniLog'].forEach(id=>{let el=$(id);if(el){let d=document.createElement('div');d.className='logline '+color;d.textContent=line;el.appendChild(d);el.scrollTop=el.scrollHeight}});eventCount++;$('events').textContent=String(eventCount).padStart(3,'0')}
+function clearLog(){if($('mainLog'))$('mainLog').innerHTML='';addLog('SYSTEM','Журнал очищен пользователем','yellow')}
+const events=[
+['CORE','Загрузка демонстрационного ядра: OK','green'],
+['MATRIX','Поток символов синхронизирован','green'],
+['NET','Обнаружен тестовый узел NODE-07','blue'],
+['FIREWALL','Обнаружен шаблон защитного фильтра','yellow'],
+['TRACE','Счётчик событий активирован','yellow'],
+['CRYPTO','Запущена визуальная проверка шифрования','blue'],
+['ACCESS','Граница разрешений достигнута; доступ не запрашивался','yellow'],
+['SYSTEM','Локальная телеметрия обновлена','green'],
+['ALERT','Сформировано демонстрационное предупреждение','red'],
+['PAYMENT','Подготовлено тестовое уведомление DEMO','yellow']
+];
+let step=0;
+function runProtocol(){if(!started)return;clearTimeout(sequenceTimer);step=0;$('session').textContent='RUNNING';if($('overviewState'))$('overviewState').textContent='Выполняется многоэтапная демонстрация...';function next(){if(step>=events.length){$('session').textContent='COMPLETE';if($('overviewState'))$('overviewState').textContent='Сценарий завершён. Можно открыть любой модуль.';setTimeout(()=>{$('final').style.display='grid';$('final').classList.add('show');beep(740,.18);buzz([120,60,120])},2600);return}let e=events[step];addLog(...e);scan=Math.min(100,Math.round((step+1)/events.length*100));$('progressText').textContent=scan+'%';if($('overviewMeter'))$('overviewMeter').style.width=scan+'%';if($('overviewPct'))$('overviewPct').textContent=scan+'% — обработано событий';if([3,8,9].includes(step)){showWarning(e[1]);}else beep(430+step*35,.07);step++;sequenceTimer=setTimeout(next,1900+Math.random()*1000)}next()}
+function fakeFile(name){$('fileLog').textContent='[FS] Opening '+name+' ...\n[FS] Loading fictional metadata...\n[FS] Hash: '+Math.random().toString(16).slice(2,14).toUpperCase()+'\n[FS] COMPLETE — это тестовые данные, файлы устройства не читались.';beep(620,.1)}
+function networkScan(){let el=$('networkLog');el.textContent='[NET] Starting visual node scan...';let n=0;let t=setInterval(()=>{n++;el.textContent+=`\n[NET] Node 0${n}: ${['RESPONDING','FILTERED','MONITORING'][n%3]} (DEMO)`;beep(350+n*50,.05);if(n===4){clearInterval(t);el.textContent+='\n[NET] Scan complete. No real network requests were made.'}},700)}
+function securityCheck(){let el=$('securityLog');el.textContent='[SEC] Running diagnostic...';$('intrusion').textContent='SCANNING';let n=0;let t=setInterval(()=>{n++;el.textContent+=`\n[SEC] Check ${n}/5 ... ${n===4?'WARNING':'OK'}`;if(n===4)showWarning('SECURITY CHECK: тестовый сигнал обнаружен.');if(n===5){clearInterval(t);$('intrusion').textContent='SIMULATED EVENT';$('firewall').textContent='ACTIVE // DEMO';$('alertQueue').textContent='1 demo event';el.textContent+='\n[SEC] Diagnostic finished.'}},850)}
+function fakeTransaction(){let el=$('paymentLog');$('txStatus').textContent='ОБРАБОТКА (DEMO)';$('txTime').textContent=new Date().toLocaleTimeString('ru-RU');el.textContent='[PAY] Creating mock transaction...';beep(420,.1);setTimeout(()=>{el.textContent+='\n[PAY] Validating demo token...';beep(520,.1)},900);setTimeout(()=>{el.textContent+='\n[PAY] Sending to payment gateway...';showWarning('PAYMENT EVENT: сформировано тестовое уведомление −100,00 ₴. Деньги не списаны.');},1900);setTimeout(()=>{el.textContent+='\n[PAY] RESULT: SIMULATED / NO REAL PAYMENT';$('txStatus').textContent='ОТКЛОНЕНО — DEMO';beep(260,.22,'sawtooth');},3200)}
+function resetTransaction(){$('txStatus').textContent='ОЖИДАНИЕ';$('txTime').textContent='--:--:--';$('paymentLog').textContent='[PAY] Демо-модуль сброшен.'}
+$('launch').addEventListener('click',async()=>{started=true;try{ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}$('start').style.display='none';beep(720,.12);render('overview');addLog('BOOT','BLACK//ICE control center initialized','green');addLog('MODE','Local cinematic simulation only','yellow');setTimeout(runProtocol,900)});
+$('runAll').addEventListener('click',runProtocol);
+$('fullBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundState').textContent='SOUND: '+(soundOn?'ON':'OFF');if(soundOn)beep(650,.1)});
+$('closeFinal').addEventListener('click',()=>{$('final').classList.remove('show');$('final').style.display='none';if(document.fullscreenElement)document.exitFullscreen?.()});
+function clock(){ $('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour12:false})}setInterval(clock,1000);clock();
+const c=$('matrix'),ctx=c.getContext('2d');let drops=[];function resize(){let d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);drops=Array(Math.ceil(innerWidth/16)).fill(0).map(()=>Math.random()*-70)}function rain(){ctx.fillStyle='rgba(2,8,5,.12)';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.font='13px monospace';drops.forEach((v,i)=>{ctx.fillStyle=Math.random()>.97?'#d5ffe1':'#1d9a50';ctx.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*16,v*16);if(v*16>innerHeight&&Math.random()>.98)drops[i]=0;drops[i]+=.4});requestAnimationFrame(rain)}addEventListener('resize',resize);resize();rain();
+</script></body></html>
