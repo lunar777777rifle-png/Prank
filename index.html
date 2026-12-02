@@ -7,16 +7,19 @@
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
-    margin: 0; height: 100%; overflow: hidden; background: #020402;
+    margin: 0; height: 100%; overflow: hidden; background: #000;
     color: #00ff66; font-family: "Courier New", monospace;
   }
   #app { height: 100%; width: 100%; display: flex; flex-direction: column; position: relative; }
-  canvas#matrix { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-  .layer { position: relative; z-index: 1; height: 100%; width: 100%; display: flex;
-           flex-direction: column; align-items: center; justify-content: center;
-           padding: 20px; text-align: center; background: radial-gradient(circle, transparent 0%, rgba(0,0,0,0.7) 80%); }
   
-  /* ---------- Сцена 1: Взлом ---------- */
+  .layer { position: absolute; inset: 0; z-index: 1; display: flex;
+           flex-direction: column; align-items: center; justify-content: center;
+           padding: 20px; text-align: center; background: radial-gradient(circle, transparent 0%, rgba(0,0,0,0.8) 80%); }
+  
+  /* Матрица */
+  canvas#matrix { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+  /* Сцена 1 */
   #scene1 { display: flex; }
   #eye { width: min(50vw, 320px); height: min(28vw, 180px); filter: drop-shadow(0 0 18px rgba(0,255,102,.6)); animation: pulse 2s infinite; }
   #iris { transform-origin: 160px 90px; animation: look 4s infinite; }
@@ -27,23 +30,20 @@
   #title { font-size: clamp(24px, 6vw, 46px); font-weight: bold; letter-spacing: .14em; color: #eaffea; text-shadow: 0 0 15px #00ff66; margin-bottom: 20px; }
   #log { width: min(80vw, 520px); height: 100px; font-size: 12px; color: #4dff8a; text-align: left; opacity: .8; overflow: hidden; }
 
-  /* ---------- Сцена 2: Фейк-списание ---------- */
+  /* Сцена 2 */
   #scene2 { display: none; background: #000; justify-content: flex-start; padding-top: 15vh; }
   .bank-card { background: linear-gradient(135deg, #1a1a1a, #000); border: 1px solid #333; border-radius: 12px; padding: 20px; width: min(90vw, 340px); text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
   .bank-logo { font-family: sans-serif; font-weight: bold; color: #fff; font-size: 20px; margin-bottom: 10px; }
   .bank-tx { color: #ff4444; font-size: 16px; margin-top: 15px; border-top: 1px solid #222; padding-top: 15px; }
   .bank-amount { font-size: 28px; font-weight: bold; color: #fff; margin-top: 5px; }
 
-  /* ---------- Сцена 3: Сирена ---------- */
-  #scene3 { display: none; background: #4a0000; transition: background .2s; }
-  #scene3.siren { animation: sirenFlashing 0.5s infinite alternate; }
-  @keyframes sirenFlashing { 0% { background: #4a0000; } 100% { background: #ff0000; } }
-  #alarm-box { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px; font-size: 40px; animation: blink 0.5s infinite alternate; }
-  @keyframes blink { 100% { opacity: 0; } }
-  #warning { color: #fff; font-size: clamp(20px, 5vw, 32px); font-weight: bold; text-shadow: 0 0 10px #ff0000; margin-bottom: 10px; }
-  #timer { color: #000; background: #fff; font-size: clamp(30px, 8vw, 50px); font-weight: bold; padding: 5px 20px; border-radius: 8px; }
+  /* Сцена 3 */
+  #scene3 { display: none; background: #000; }
+  #warning-text { z-index: 2; color: #fff; font-size: clamp(20px, 5vw, 32px); font-weight: bold; text-shadow: 0 0 10px #ff0000; margin-bottom: 20px; background: rgba(0,0,0,0.7); padding: 10px; border-radius: 8px; }
+  #timer { z-index: 2; color: #000; background: #fff; font-size: clamp(40px, 10vw, 70px); font-weight: bold; padding: 5px 25px; border-radius: 8px; }
+  #alarm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-  /* ---------- Сцена 4: Пранк ---------- */
+  /* Сцена 4 */
   #scene4 { display: none; background: #111; color: #fff; }
   #scene4 h1 { font-size: 40px; color: #00ff66; margin-bottom: 10px; }
   #scene4 p { font-size: 16px; color: #aaa; max-width: 400px; line-height: 1.5; }
@@ -95,8 +95,8 @@
 
   <!-- Сцена 3 -->
   <div id="scene3" class="layer">
-    <div id="alarm-box">🚨⚠️🚨⚠️🚨⚠️🚨⚠️🚨⚠️🚨⚠️🚨⚠️🚨</div>
-    <div id="warning">СИСТЕМА ВЗЛОМАНА.<br>ДО ВЫКЛЮЧЕНИЯ ТЕЛЕФОНА ОСТАЛОСЬ:</div>
+    <canvas id="alarm-canvas"></canvas>
+    <div id="warning-text">СИСТЕМА ВЗЛОМАНА.<br>ДО ВЫКЛЮЧЕНИЯ ТЕЛЕФОНА ОСТАЛОСЬ:</div>
     <div id="timer">10</div>
   </div>
 
@@ -109,11 +109,11 @@
 </div>
 
 <script>
-// Блокировка контекстного меню и выделения
+// Блокировка меню и выделения
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('selectstart', e => e.preventDefault());
 
-// Полноэкранный режим при первом клике/тапе
+// Полноэкранный режим при первом тапе
 document.body.addEventListener('click', function goFull() {
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
@@ -121,7 +121,7 @@ document.body.addEventListener('click', function goFull() {
   document.body.removeEventListener('click', goFull);
 }, { once: true });
 
-// Ловушка истории (чтобы кнопка "назад" не срабатывала сразу)
+// Ловушка кнопки Назад
 history.pushState(null, null, location.href);
 window.addEventListener('popstate', function() {
   history.pushState(null, null, location.href);
@@ -153,7 +153,7 @@ function drawMatrix() {
 }
 drawMatrix();
 
-// ---------- SCRIPT SEQUENCE ----------
+// ---------- СЦЕНАРИЙ ----------
 const logEl = document.getElementById("log");
 const steps = ["[*] поиск устройства...", "[*] обход защиты...", "[+] доступ к камере... ok", "[+] чтение буфера... ok", "[+] список контактов... ok", "[!] передача на сервер... 87%", "[*] готово..."];
 let idx = 0;
@@ -169,14 +169,56 @@ setTimeout(step, 500);
 function showScene2() {
   document.getElementById('scene1').style.display = 'none';
   document.getElementById('scene2').style.display = 'flex';
-  setTimeout(showScene3, 4000); // 4 секунды на чтение банка
+  setTimeout(showScene3, 4000); 
+}
+
+// ---------- СИРЕНА (ПАДАЮЩИЕ ЗНАЧКИ) ----------
+let alarmAnimId;
+let alarmDrops = [];
+let alarmCols = 0;
+const alarmCanvas = document.getElementById('alarm-canvas');
+const alarmCtx = alarmCanvas.getContext('2d');
+const alarmGlyphs = "⚠️🚨".split(""); // Значки тревоги
+
+function resizeAlarm() {
+  alarmCanvas.width = window.innerWidth;
+  alarmCanvas.height = window.innerHeight;
+  alarmCols = Math.floor(alarmCanvas.width / 30); // Расстояние между колонками
+  alarmDrops = new Array(alarmCols).fill(0).map(() => Math.random() * -alarmCanvas.height);
+}
+
+function drawAlarm() {
+  alarmCtx.fillStyle = "rgba(0,0,0,0.15)"; // Очистка с легким шлейфом
+  alarmCtx.fillRect(0, 0, alarmCanvas.width, alarmCanvas.height);
+  alarmCtx.font = "24px Arial";
+  alarmCtx.textAlign = "center";
+
+  for (let i = 0; i < alarmCols; i++) {
+    // Случайно выбираем значок
+    const ch = alarmGlyphs[(Math.random() * alarmGlyphs.length) | 0];
+    const x = i * 30 + 15;
+    const y = alarmDrops[i];
+    
+    // Мигание: иногда делаем прозрачным
+    alarmCtx.globalAlpha = Math.random() > 0.2 ? 1 : 0.2; 
+    alarmCtx.fillText(ch, x, y);
+
+    if (y > alarmCanvas.height && Math.random() > 0.95) {
+      alarmDrops[i] = 0; // Сброс наверх
+    }
+    alarmDrops[i] += 4; // Скорость падения
+  }
+  alarmCtx.globalAlpha = 1;
+  alarmAnimId = requestAnimationFrame(drawAlarm);
 }
 
 function showScene3() {
   document.getElementById('scene2').style.display = 'none';
-  const s3 = document.getElementById('scene3');
-  s3.style.display = 'flex';
-  s3.classList.add('siren');
+  document.getElementById('scene3').style.display = 'flex';
+  
+  resizeAlarm();
+  window.addEventListener('resize', resizeAlarm);
+  drawAlarm(); // Запуск падающих значков
 
   let timeLeft = 10;
   const timerEl = document.getElementById('timer');
@@ -193,8 +235,8 @@ function showScene3() {
 function showScene4() {
   document.getElementById('scene3').style.display = 'none';
   document.getElementById('scene4').style.display = 'flex';
-  // Отключаем тряску, если была
-  document.body.style.animation = 'none';
+  cancelAnimationFrame(alarmAnimId); // Остановка значков
+  window.removeEventListener('resize', resizeAlarm);
 }
 </script>
 </body>
