@@ -1,370 +1,367 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Sweet Match</title>
+<title>SENTINEL // Cyber Ops</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
-  html, body { height: 100%; width: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  
-  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; z-index: 2; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-  .hide { display: none !important; }
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body { height: 100%; width: 100%; overflow: hidden; background: #000; color: #00ff41;
+    font-family: "Courier New", monospace; }
 
-  /* Сцена 0: Приманка */
-  #bait-layer { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); z-index: 10; }
-  #bait-layer h1 { color: #fff; font-size: 34px; text-shadow: 0 2px 10px rgba(255,105,180,0.5); margin-bottom: 10px; letter-spacing: 2px; }
-  #bait-layer p { color: #fff; font-size: 16px; margin-bottom: 40px; opacity: 0.9; }
-  .btn-start {
-    background: #fff; color: #ff69b4; border: none; padding: 18px 50px; font-size: 22px; font-weight: bold; border-radius: 50px; cursor: pointer;
-    box-shadow: 0 10px 20px rgba(255,105,180,0.4); transition: transform 0.2s; animation: float 2s infinite alternate;
-  }
-  .btn-start:active { transform: scale(0.95); }
-  @keyframes float { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
-
-  /* Сцена 1: Взлом */
-  #scene1 { background: #000; color: #00ff66; font-family: "Courier New", monospace; }
-  #eye { width: min(50vw, 320px); height: min(28vw, 180px); filter: drop-shadow(0 0 20px #00ff66); animation: pulse 0.8s infinite; }
-  #iris { transform-origin: 160px 90px; animation: look 1.5s infinite; }
-  @keyframes look { 25% { transform: translateX(15px); } 75% { transform: translateX(-15px); } }
-  @keyframes pulse { 50% { filter: drop-shadow(0 0 50px #00ff66); } }
-  #title { font-size: clamp(24px, 6vw, 46px); font-weight: bold; letter-spacing: .14em; color: #eaffea; margin: 20px 0 10px; text-shadow: 0 0 15px #00ff66; }
-  .glitch { animation: glitch 0.8s infinite; }
-  @keyframes glitch { 0% { text-shadow: 3px 0 red, -3px 0 blue; } 50% { text-shadow: none; } 100% { text-shadow: -3px 0 red, 3px 0 blue; } }
-  #log { width: 90%; max-width: 500px; height: 160px; font-size: 13px; color: #4dff8a; text-align: left; opacity: .9; overflow: hidden; }
-  .progress { width: 90%; max-width: 500px; height: 8px; background: #111; border: 1px solid #00ff66; margin: 15px 0; }
-  .fill { width: 0%; height: 100%; background: #00ff66; transition: width .1s; }
-
-  /* Сцена 2: Банк */
-  #scene2 { background: #0a0a0a; z-index: 3; font-family: 'Segoe UI', sans-serif; }
-  .push {
-    background: #1c1c1e; border-radius: 20px; padding: 20px; width: min(90vw, 380px);
-    display: flex; gap: 15px; align-items: flex-start; text-align: left;
-    transform: translateY(-200%); transition: transform .4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    box-shadow: 0 10px 40px rgba(0,0,0,0.9);
-  }
-  .push.show { transform: translateY(0); }
-  .icon { width: 45px; height: 45px; background: #ff453a; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-  .app-name { color: #888; font-size: 13px; text-transform: uppercase; margin-bottom: 4px; }
-  .msg-title { color: #fff; font-size: 17px; font-weight: bold; margin-bottom: 4px; }
-  .msg-body { color: #bbb; font-size: 15px; line-height: 1.4; }
-  .amount { color: #ff453a; font-weight: bold; font-size: 18px; }
-
-  /* Сцена 3: Сирена */
-  #scene3 { background: #000; z-index: 4; }
-  #scene3.active { animation: siren 0.2s infinite alternate; }
-  @keyframes siren { 0% { background: rgba(100,0,0,0.9); } 100% { background: rgba(255,0,0,1); } }
-  #alarm-canvas { z-index: 1; }
-  #warning { z-index: 2; color: #fff; font-size: clamp(22px, 6vw, 36px); font-weight: bold; text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; margin-bottom: 20px; }
-  #timer { z-index: 2; color: #000; background: #fff; font-size: clamp(60px, 15vw, 100px); font-weight: 900; padding: 5px 30px; border-radius: 20px; box-shadow: 0 0 50px #fff; }
-  
-  /* Сцена 4: Redmi (Ломающийся текст) */
-  #scene4 { background: #000; z-index: 5; font-family: "Courier New", monospace; }
-  #redmi-text { 
-    font-size: clamp(24px, 7vw, 42px); font-weight: 900; color: #00ff66; line-height: 1.3;
-    text-transform: uppercase; letter-spacing: 2px; padding: 20px; text-shadow: 0 0 15px #00ff66;
-  }
-  .scramble { animation: scramble-anim 0.1s infinite; }
-  @keyframes scramble-anim {
-    0% { transform: translate(0,0); text-shadow: 3px 0 red, -3px 0 cyan; }
-    25% { transform: translate(-3px, 2px); text-shadow: -3px 0 red, 3px 0 cyan; }
-    50% { transform: translate(2px, -3px); text-shadow: 3px 0 cyan, -3px 0 red; }
-    75% { transform: translate(0, 0); text-shadow: none; }
+  #app {
+    display: grid; height: 100vh;
+    grid-template-columns: 300px 1fr 300px;
+    grid-template-rows: 40px 1fr 40px;
+    grid-template-areas:
+      "header header header"
+      "logs map cameras"
+      "footer footer footer";
+    gap: 8px; padding: 8px;
   }
 
-  /* Сцена 5: Ребут (Загрузка) */
-  #scene5 { background: #000; z-index: 6; color: #fff; }
-  .mi-logo { width: 80px; height: 80px; background: #ff6900; border-radius: 20px; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 40px; color: #fff; }
-  .spinner {
-    width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid #fff;
-    border-radius: 50%; animation: spin 1s linear infinite; margin-top: 20px;
-  }
-  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  #reboot-text { font-size: 16px; color: #aaa; margin-top: 15px; font-family: sans-serif; }
+  .panel { border: 1px solid #00ff41; background: rgba(0,20,0,0.6);
+    position: relative; overflow: hidden; box-shadow: 0 0 12px rgba(0,255,65,0.15) inset; }
 
-  /* Сцена 6: Черный экран */
-  #scene6 { background: #000; z-index: 7; }
-  
-  /* Сцена 7: Финал */
-  #scene7 { background: #222; z-index: 8; }
-  #scene7 h1 { font-size: 40px; color: #00ff66; margin-bottom: 15px; }
-  #scene7 p { font-size: 18px; color: #ccc; max-width: 400px; line-height: 1.5; margin-bottom: 30px; }
-  button { background: #00ff66; color: #000; border: 0; padding: 15px 30px; font: inherit; font-weight: bold; cursor: pointer; border-radius: 10px; font-size: 16px; }
+  .panel::before, .panel::after { content: ''; position: absolute; width: 12px; height: 12px; border: 1px solid #00ff41; }
+  .panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .panel::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+  .panel-title { font-size: 11px; letter-spacing: 2px; padding: 4px 8px;
+    background: rgba(0,255,65,0.1); border-bottom: 1px solid rgba(0,255,65,0.4);
+    display: flex; justify-content: space-between; }
+
+  #header { grid-area: header; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; border: 1px solid #00ff41; background: rgba(0,20,0,0.6); font-size: 12px; letter-spacing: 2px; }
+  #header .logo { font-weight: bold; font-size: 16px; text-shadow: 0 0 8px #00ff41; }
+  #header .blink { animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  #logs { grid-area: logs; display: flex; flex-direction: column; }
+  #log-content { flex: 1; padding: 6px 8px; font-size: 11px; line-height: 1.5; overflow: hidden; }
+  #log-content div { margin-bottom: 2px; text-shadow: 0 0 4px rgba(0,255,65,0.4); }
+  #log-content .warn { color: #ffcc00; }
+  #log-content .err { color: #ff0044; }
+  #log-content .ok { color: #00ffaa; }
+
+  #map { grid-area: map; position: relative; }
+  #map canvas { display: block; width: 100%; height: 100%; }
+  #map-info { position: absolute; bottom: 8px; left: 8px; font-size: 10px; line-height: 1.4; color: rgba(0,255,65,0.7); }
+  #map-info b { color: #00ff41; }
+
+  #cameras { grid-area: cameras; display: grid; grid-template-rows: 24px repeat(3, 1fr); gap: 6px; padding: 0 6px 6px 6px; }
+  .cam { position: relative; border: 1px solid rgba(0,255,65,0.5); background: #000; overflow: hidden; }
+  .cam canvas { display: block; width: 100%; height: 100%; }
+  .cam-label, .cam-rec, .cam-time { position: absolute; font-size: 9px; color: #00ff41;
+    background: rgba(0,0,0,0.7); padding: 1px 4px; letter-spacing: 1px; }
+  .cam-label { top: 3px; left: 5px; }
+  .cam-rec { top: 3px; right: 5px; color: #ff0044; animation: blink 1s infinite; }
+  .cam-time { bottom: 3px; left: 5px; font-size: 8px; color: rgba(0,255,65,0.8); }
+
+  #footer { grid-area: footer; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; border: 1px solid #00ff41; background: rgba(0,20,0,0.6); font-size: 10px; letter-spacing: 1px; }
+  .stat { display: flex; gap: 6px; align-items: center; }
+  .stat b { color: #00ffaa; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #00ff41; box-shadow: 0 0 6px #00ff41; }
+  .dot.red { background: #ff0044; box-shadow: 0 0 6px #ff0044; }
+
+  #scanlines { position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px); }
+
+  @media (max-width: 900px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: 40px 1.5fr 1fr 200px 40px;
+      grid-template-areas: "header" "map" "logs" "cameras" "footer"; }
+    #cameras { grid-template-columns: repeat(3, 1fr); grid-template-rows: 24px 1fr; }
+  }
 </style>
 </head>
 <body>
 
-<!-- Сцена 0: Приманка -->
-<div id="bait-layer" class="layer">
-  <h1>Sweet Match 3</h1>
-  <p>Собери 3 конфеты в ряд и получи приз!</p>
-  <button class="btn-start" onclick="startHack()">НАЧАТЬ ИГРУ</button>
-</div>
+<div id="app">
+  <div id="header">
+    <div class="logo">◉ SENTINEL // OPS-CENTER</div>
+    <div>SESSION <span class="blink">●</span> <span id="clock">--:--:--</span></div>
+  </div>
 
-<canvas id="matrix" class="hide"></canvas>
+  <div id="logs" class="panel">
+    <div class="panel-title"><span>// SYSTEM.LOG</span><span id="log-count">0</span></div>
+    <div id="log-content"></div>
+  </div>
 
-<!-- Сцена 1: Взлом -->
-<div id="scene1" class="layer hide">
-  <svg id="eye" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="irisGrad" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#9dffc6"/>
-        <stop offset="70%" stop-color="#00ff66"/><stop offset="100%" stop-color="#005c26"/>
-      </radialGradient>
-      <clipPath id="eyeClip"><path d="M10,90 Q160,-30 310,90 Q160,210 10,90 Z"/></clipPath>
-    </defs>
-    <path d="M10,90 Q160,-30 310,90 Q160,210 10,90 Z" fill="#031a0b" stroke="#00ff66" stroke-width="4"/>
-    <g clip-path="url(#eyeClip)">
-      <g id="iris">
-        <circle cx="160" cy="90" r="62" fill="url(#irisGrad)"/>
-        <circle cx="160" cy="90" r="26" fill="#000d05"/><circle cx="150" cy="78" r="9" fill="#d8ffe8" opacity=".85"/>
-      </g>
-    </g>
-    <path d="M10,90 Q160,-30 310,90" fill="none" stroke="#7dffb0" stroke-width="3"/>
-    <path d="M10,90 Q160,210 310,90" fill="none" stroke="#7dffb0" stroke-width="3"/>
-  </svg>
-  <div id="title" class="glitch">СИСТЕМА ВЗЛОМАНА</div>
-  <div class="progress"><div class="fill" id="prog"></div></div>
-  <div id="log"></div>
-</div>
-
-<!-- Сцена 2: Банк -->
-<div id="scene2" class="layer hide">
-  <div class="push" id="push">
-    <div class="icon">💳</div>
-    <div class="content">
-      <div class="app-name">Monobank</div>
-      <div class="msg-title">Списание средств</div>
-      <div class="msg-body">С вашей карты <b>4874 1000 **** ****</b>, списано <span class="amount">100 грн</span></div>
+  <div id="map" class="panel">
+    <div class="panel-title"><span>// GLOBAL NETWORK</span><span id="node-count">NODES: --</span></div>
+    <canvas id="worldMap"></canvas>
+    <div id="map-info">
+      <div>ACTIVE NODES: <b id="active-nodes">0</b></div>
+      <div>LATENCY AVG: <b id="latency">0ms</b></div>
     </div>
   </div>
-</div>
 
-<!-- Сцена 3: Сирена -->
-<div id="scene3" class="layer hide">
-  <canvas id="alarm-canvas"></canvas>
-  <div id="warning">СИСТЕМА ВЗЛОМАНА.<br>УСТРОЙСТВО БЛОКИРУЕТСЯ:</div>
-  <div id="timer">10</div>
-</div>
+  <div id="cameras" class="panel">
+    <div class="panel-title"><span>// LIVE FEED</span><span>4 CH</span></div>
+  </div>
 
-<!-- Сцена 4: Redmi (Ломающийся текст) -->
-<div id="scene4" class="layer hide">
-  <div id="redmi-text" class="scramble">УСТРОЙСТВО ПЕРЕЗАГРУЖАЕТСЯ...</div>
+  <div id="footer">
+    <div class="stat"><div class="dot"></div><span>UPLINK: <b>ACTIVE</b></span></div>
+    <div class="stat"><div class="dot"></div><span>ENCRYPTION: <b>AES-256</b></span></div>
+    <div class="stat"><div class="dot red"></div><span id="threat-level">THREAT: SCANNING</span></div>
+    <div class="stat"><span>BUILD 4.1.7</span></div>
+  </div>
 </div>
-
-<!-- Сцена 5: Ребут -->
-<div id="scene5" class="layer hide">
-  <div class="mi-logo">Mi</div>
-  <div class="spinner"></div>
-  <div id="reboot-text">Загрузка системы...</div>
-</div>
-
-<!-- Сцена 6: Черный экран -->
-<div id="scene6" class="layer hide"></div>
-
-<!-- Сцена 7: Финал -->
-<div id="scene7" class="layer hide">
-  <h1>это пранк, пока</h1>
-  <p>Ничего не взломано, деньги не списаны. Ты просто перешел по ссылке. Можешь проверить баланс в банке — всё на месте.</p>
-  <button onclick="location.reload()">пройти заново</button>
-</div>
+<div id="scanlines"></div>
 
 <script>
-// Блокировка меню и выделения
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('selectstart', e => e.preventDefault());
-
-// Ловушка истории
-history.pushState(null, null, location.href);
-window.addEventListener('popstate', function() { history.pushState(null, null, location.href); });
-
-// Запуск по клику на розовую кнопку
-function startHack() {
-  const el = document.documentElement;
-  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
-  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-  
-  window.AudioContext = window.AudioContext || window.webkitAudioContext;
-  window.audioCtx = new AudioContext();
-
-  document.getElementById('bait-layer').classList.add('hide');
-  document.getElementById('matrix').classList.remove('hide');
-  document.getElementById('scene1').classList.remove('hide');
-  
-  setTimeout(startMatrix, 100);
-  startHackSequence();
+// ---------- CLOCK ----------
+function tickClock() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  document.getElementById('clock').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
+setInterval(tickClock, 1000); tickClock();
 
-// --- МАТРИЦА ---
-const canvas = document.getElementById("matrix");
-const ctx = canvas.getContext("2d");
-const glyphs = "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF".split("");
-let cols, drops, fontSize = 16;
-function resize() {
-  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-  cols = Math.floor(canvas.width / fontSize);
-  drops = new Array(cols).fill(0).map(() => Math.random() * canvas.height / fontSize);
-}
-window.addEventListener("resize", resize); resize();
-function drawMatrix() {
-  ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.font = fontSize + "px 'Courier New', monospace";
-  for (let i = 0; i < cols; i++) {
-    const ch = glyphs[(Math.random() * glyphs.length) | 0];
-    const y = drops[i] * fontSize;
-    ctx.fillStyle = Math.random() > 0.985 ? "#d8ffe8" : "#00ff66";
-    ctx.fillText(ch, i * fontSize, y);
-    if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
-    drops[i]++;
-  }
-  requestAnimationFrame(drawMatrix);
-}
-let matrixStarted = false;
-function startMatrix() { if(!matrixStarted) { matrixStarted = true; drawMatrix(); } }
+// ---------- LOGS ----------
+const logEl = document.getElementById('log-content');
+const logCountEl = document.getElementById('log-count');
+let logCount = 0;
+const rand = n => Math.floor(Math.random() * n);
+const hex = n => { let s = ''; for (let i = 0; i < n; i++) s += '0123456789ABCDEF'[rand(16)]; return s; };
 
-// --- СЦЕНАРИЙ ВЗЛОМА ---
-const logEl = document.getElementById("log");
-const progEl = document.getElementById("prog");
-const steps = [
-  "[*] обход брандмауэра...", 
-  "[*] получение root-доступа...",
-  "[+] сбор MAC-адресов...",
-  `[+] IP: 192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`,
-  "[+] чтение SMS-базы... ok",
-  `[+] GPS: 50.${Math.floor(Math.random()*9999)}, 30.${Math.floor(Math.random()*9999)}`,
-  "[!] отправка пакета... 87%",
-  "[!] шифрование данных... ok",
-  "[!] внедрение в ядро... ok"
+const logMakers = [
+  () => ({ t: 'connection established: node_' + String(rand(999)).padStart(3, '0'), c: 'ok' }),
+  () => ({ t: 'packet sent: 0x' + hex(8), c: '' }),
+  () => ({ t: 'handshake complete in ' + (10 + rand(90)) + 'ms', c: 'ok' }),
+  () => ({ t: 'scanning subnet 192.168.' + rand(255) + '.0/24', c: '' }),
+  () => ({ t: 'port 443 open: secure channel', c: 'ok' }),
+  () => ({ t: 'anomaly detected in traffic', c: 'warn' }),
+  () => ({ t: 'firewall rule updated', c: '' }),
+  () => ({ t: 'auth token refreshed', c: 'ok' }),
+  () => ({ t: 'trace route: ' + (5 + rand(20)) + ' hops', c: '' }),
+  () => ({ t: 'encrypted payload: ' + (1 + rand(500)) + 'KB', c: '' }),
+  () => ({ t: 'access attempt denied from ' + rand(255) + '.' + rand(255) + '.x.x', c: 'err' }),
+  () => ({ t: 'key exchange: ECDHE-X25519', c: 'ok' }),
+  () => ({ t: 'satellite uplink stable', c: '' }),
+  () => ({ t: 'proxy chain: ' + (2 + rand(4)) + ' layers', c: '' }),
+  () => ({ t: 'warning: latency spike ' + (200 + rand(500)) + 'ms', c: 'warn' }),
 ];
-let idx = 0;
-function startHackSequence() {
-  if (idx >= steps.length) { setTimeout(showScene2, 500); return; }
-  const d = document.createElement("div"); d.textContent = steps[idx];
-  logEl.appendChild(d);
-  while (logEl.children.length > 6) logEl.removeChild(logEl.firstChild);
-  progEl.style.width = Math.round(((idx + 1) / steps.length) * 100) + "%";
-  if (navigator.vibrate) navigator.vibrate(30);
-  idx++; setTimeout(startHackSequence, 1100); 
-}
 
-// --- СЦЕНА 2 (БАНК) 3 СЕК ---
-function showScene2() {
-  document.getElementById('scene1').classList.add('hide');
-  document.getElementById('scene2').classList.remove('hide');
-  setTimeout(() => { document.getElementById('push').classList.add('show'); }, 100);
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  setTimeout(showScene3, 3000); // 3 секунды
+function makeLogLine() {
+  const mk = logMakers[rand(logMakers.length)];
+  const { t, c } = mk();
+  const time = new Date().toLocaleTimeString('en-GB');
+  const line = document.createElement('div');
+  line.className = c;
+  line.textContent = '[' + time + '] ' + t;
+  logEl.appendChild(line);
+  logCountEl.textContent = ++logCount;
+  while (logEl.children.length > 22) logEl.removeChild(logEl.firstChild);
+  logEl.scrollTop = logEl.scrollHeight;
 }
+setTimeout(makeLogLine, 200);
+setInterval(makeLogLine, 800 + rand(700));
 
-// --- СЦЕНА 3 (СИРЕНА) 10 СЕК ---
-let alarmAnimId, alarmDrops = [], alarmCols = 0, sirenOsc;
-const alarmCanvas = document.getElementById('alarm-canvas');
-const alarmCtx = alarmCanvas.getContext('2d');
+// ---------- WORLD MAP ----------
+const mapCanvas = document.getElementById('worldMap');
+const mctx = mapCanvas.getContext('2d');
+let mw = 0, mh = 0, dots = [], mapNodes = [], connections = [];
 
-function resizeAlarm() {
-  alarmCanvas.width = window.innerWidth; alarmCanvas.height = window.innerHeight;
-  alarmCols = Math.floor(alarmCanvas.width / 40);
-  alarmDrops = new Array(alarmCols).fill(0).map(() => Math.random() * -alarmCanvas.height);
-}
-function drawAlarm() {
-  alarmCtx.fillStyle = "rgba(0,0,0,0.2)"; alarmCtx.fillRect(0, 0, alarmCanvas.width, alarmCanvas.height);
-  alarmCtx.font = "30px Arial"; alarmCtx.textAlign = "center";
-  for (let i = 0; i < alarmCols; i++) {
-    const ch = "⚠️🚨"[(Math.random() * 2) | 0];
-    alarmCtx.globalAlpha = Math.random() > 0.3 ? 1 : 0.3; 
-    alarmCtx.fillText(ch, i * 40 + 20, alarmDrops[i]);
-    if (alarmDrops[i] > alarmCanvas.height && Math.random() > 0.95) alarmDrops[i] = 0;
-    alarmDrops[i] += 8; 
+const continents = [
+  [[0.08,0.20],[0.14,0.14],[0.22,0.14],[0.26,0.20],[0.24,0.28],[0.18,0.34],[0.12,0.36],[0.08,0.32],[0.06,0.26]],
+  [[0.22,0.50],[0.26,0.46],[0.30,0.50],[0.30,0.60],[0.28,0.72],[0.24,0.78],[0.22,0.68],[0.20,0.58]],
+  [[0.42,0.16],[0.50,0.14],[0.54,0.20],[0.52,0.26],[0.46,0.26],[0.42,0.22]],
+  [[0.42,0.34],[0.50,0.32],[0.56,0.38],[0.56,0.50],[0.52,0.62],[0.46,0.66],[0.42,0.58],[0.40,0.46]],
+  [[0.54,0.14],[0.68,0.12],[0.80,0.16],[0.86,0.22],[0.82,0.30],[0.72,0.32],[0.64,0.30],[0.58,0.26],[0.54,0.20]],
+  [[0.78,0.62],[0.86,0.60],[0.90,0.66],[0.88,0.74],[0.80,0.74],[0.76,0.68]],
+  [[0.24,0.06],[0.30,0.04],[0.32,0.10],[0.28,0.14],[0.24,0.12]]
+];
+
+function pointInPoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
   }
-  alarmCtx.globalAlpha = 1;
-  canvas.style.transform = `translate(${(Math.random() - 0.5) * 15}px, ${(Math.random() - 0.5) * 15}px)`;
-  alarmAnimId = requestAnimationFrame(drawAlarm);
-}
-function startSirenSound() {
-  if (!window.audioCtx) return;
-  sirenOsc = window.audioCtx.createOscillator();
-  const gain = window.audioCtx.createGain();
-  sirenOsc.type = 'square';
-  sirenOsc.frequency.setValueAtTime(800, window.audioCtx.currentTime);
-  sirenOsc.frequency.linearRampToValueAtTime(1200, window.audioCtx.currentTime + 0.5);
-  gain.gain.setValueAtTime(0.08, window.audioCtx.currentTime);
-  sirenOsc.connect(gain); gain.connect(window.audioCtx.destination); sirenOsc.start();
-}
-function showScene3() {
-  document.getElementById('scene2').classList.add('hide');
-  const s3 = document.getElementById('scene3');
-  s3.classList.remove('hide'); s3.classList.add('active');
-  resizeAlarm(); drawAlarm(); startSirenSound(); 
-  
-  let timeLeft = 10;
-  const timerEl = document.getElementById('timer');
-  const intv = setInterval(() => {
-    timeLeft--; timerEl.textContent = timeLeft;
-    if (navigator.vibrate) navigator.vibrate(80); 
-    if (timeLeft <= 0) { clearInterval(intv); showScene4(); }
-  }, 1000);
+  return inside;
 }
 
-// --- СЦЕНА 4 (REDMI РЕБУТ) 3 + 3 СЕК ---
-function showScene4() {
-  document.getElementById('scene3').classList.add('hide');
-  if (sirenOsc) sirenOsc.stop(); 
-  canvas.style.transform = `none`; 
-  cancelAnimationFrame(alarmAnimId); 
-  
-  const s4 = document.getElementById('scene4');
-  const textEl = document.getElementById('redmi-text');
-  s4.classList.remove('hide');
-  
-  // Этап 1: Устройство перезагружается (3 сек)
-  const origText1 = "УСТРОЙСТВО ПЕРЕЗАГРУЖАЕТСЯ...";
-  let ticks1 = 0;
-  const scrambleIntv1 = setInterval(() => {
-    let result = "";
-    for (let i = 0; i < origText1.length; i++) {
-      result += (Math.random() > 0.3 || ticks1 > 20) ? origText1[i] : "!@#$%^&*"[(Math.random() * 8) | 0];
+const cityList = [
+  { x: 0.18, y: 0.26, name: "NYC" }, { x: 0.14, y: 0.30, name: "LAX" },
+  { x: 0.28, y: 0.55, name: "SAO" }, { x: 0.46, y: 0.22, name: "LDN" },
+  { x: 0.50, y: 0.24, name: "BER" }, { x: 0.52, y: 0.44, name: "LOS" },
+  { x: 0.58, y: 0.30, name: "MOW" }, { x: 0.68, y: 0.34, name: "DEL" },
+  { x: 0.78, y: 0.32, name: "TYO" }, { x: 0.82, y: 0.68, name: "SYD" },
+  { x: 0.50, y: 0.16, name: "STO" }, { x: 0.74, y: 0.40, name: "SGP" },
+];
+
+function initMap() {
+  const rect = mapCanvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = rect.width, h = rect.height - 24;
+  mapCanvas.width = w * dpr; mapCanvas.height = h * dpr;
+  mapCanvas.style.width = w + 'px'; mapCanvas.style.height = h + 'px';
+  mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mw = w; mh = h;
+
+  // Precompute dot grid
+  dots = [];
+  const step = 5;
+  for (let x = 0; x < w; x += step) {
+    for (let y = 0; y < h; y += step) {
+      const nx = x / w, ny = y / h;
+      if (continents.some(p => pointInPoly(nx, ny, p))) dots.push({ x, y });
     }
-    textEl.innerHTML = result;
-    ticks1++;
-  }, 50);
+  }
 
-  setTimeout(() => {
-    clearInterval(scrambleIntv1);
-    textEl.innerHTML = origText1;
-    
-    // Этап 2: Система безопасности (3 сек)
-    const origText2 = "СИСТЕМА БЕЗОПАСНОСТИ.<br>ПОЗВОНИТЕ В СЛУЖБУ 102";
-    textEl.innerHTML = origText2;
-    textEl.classList.add('scramble');
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+  mapNodes = cityList.map(c => ({ ...c, px: c.x * w, py: c.y * h, pulse: Math.random() * 6.28 }));
+  document.getElementById('node-count').textContent = 'NODES: ' + mapNodes.length;
 
-    setTimeout(() => {
-      // Переход к черному экрану / ребуту (4 сек)
-      s4.classList.add('hide');
-      showScene5();
-    }, 3000);
-  }, 3000);
+  connections = [];
+  for (let i = 0; i < 7; i++) {
+    const a = rand(mapNodes.length);
+    let b = rand(mapNodes.length);
+    if (b === a) b = (a + 1) % mapNodes.length;
+    connections.push({ a, b, prog: Math.random(), speed: 0.003 + Math.random() * 0.006 });
+  }
 }
 
-// --- СЦЕНА 5 (РЕБУТ ЗАГРУЗКА) 4 СЕК ---
-function showScene5() {
-  document.getElementById('scene5').classList.remove('hide');
-  if (navigator.vibrate) navigator.vibrate(100); // Мелкая вибрация
-  
-  setTimeout(() => {
-    // Резкий черный экран
-    document.getElementById('scene5').classList.add('hide');
-    document.getElementById('scene6').classList.remove('hide');
-    
-    // Через 1.5 секунды после черного экрана — финал
-    setTimeout(() => {
-      document.getElementById('scene6').classList.add('hide');
-      document.getElementById('scene7').classList.remove('hide');
-      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-    }, 1500); // Общее время черного экрана = 1.5 сек
-  }, 2500); // Общее время загрузки = 2.5 сек
+function drawMap() {
+  mctx.clearRect(0, 0, mw, mh);
+
+  // Dot grid
+  mctx.fillStyle = 'rgba(0,255,65,0.22)';
+  for (const d of dots) mctx.fillRect(d.x, d.y, 1.5, 1.5);
+
+  // Connections
+  for (const c of connections) {
+    const A = mapNodes[c.a], B = mapNodes[c.b];
+    c.prog += c.speed;
+    if (c.prog > 1) c.prog = 0;
+
+    mctx.strokeStyle = 'rgba(0,255,65,0.15)';
+    mctx.lineWidth = 0.8;
+    mctx.beginPath(); mctx.moveTo(A.px, A.py); mctx.lineTo(B.px, B.py); mctx.stroke();
+
+    const t = c.prog;
+    const px = A.px + (B.px - A.px) * t;
+    const py = A.py + (B.py - A.py) * t;
+    mctx.fillStyle = '#aaffcc';
+    mctx.shadowBlur = 10; mctx.shadowColor = '#00ff41';
+    mctx.beginPath(); mctx.arc(px, py, 2, 0, Math.PI * 2); mctx.fill();
+    mctx.shadowBlur = 0;
+  }
+
+  // Nodes
+  for (const n of mapNodes) {
+    n.pulse += 0.04;
+    const r = 2.5 + Math.sin(n.pulse) * 1.2;
+    const glow = 0.6 + Math.sin(n.pulse) * 0.4;
+    mctx.fillStyle = 'rgba(0,255,65,' + glow + ')';
+    mctx.shadowBlur = 12; mctx.shadowColor = '#00ff41';
+    mctx.beginPath(); mctx.arc(n.px, n.py, r, 0, Math.PI * 2); mctx.fill();
+    mctx.shadowBlur = 0;
+    mctx.strokeStyle = 'rgba(0,255,65,' + (glow * 0.4) + ')';
+    mctx.lineWidth = 1;
+    mctx.beginPath(); mctx.arc(n.px, n.py, 8 + Math.sin(n.pulse) * 3, 0, Math.PI * 2); mctx.stroke();
+  }
+
+  // Update stats occasionally
+  if (Math.random() < 0.03) {
+    document.getElementById('active-nodes').textContent = mapNodes.length - rand(3);
+    document.getElementById('latency').textContent = (8 + rand(80)) + 'ms';
+  }
+
+  requestAnimationFrame(drawMap);
 }
+
+// ---------- CAMERAS ----------
+const camerasEl = document.getElementById('cameras');
+const camStates = [];
+const camCount = 3;
+
+for (let i = 0; i < camCount; i++) {
+  const div = document.createElement('div');
+  div.className = 'cam';
+  const cv = document.createElement('canvas');
+  cv.width = 220; cv.height = 140;
+  div.appendChild(cv);
+
+  const label = document.createElement('div'); label.className = 'cam-label'; label.textContent = 'CAM-0' + (i + 1); div.appendChild(label);
+  const rec = document.createElement('div'); rec.className = 'cam-rec'; rec.textContent = '● REC'; div.appendChild(rec);
+  const timeEl = document.createElement('div'); timeEl.className = 'cam-time'; timeEl.textContent = '--:--:--'; div.appendChild(timeEl);
+
+  camerasEl.appendChild(div);
+  camStates.push({
+    canvas: cv, ctx: cv.getContext('2d'), timeEl,
+    px: 60 + Math.random() * 100, py: 60 + Math.random() * 20,
+    dir: Math.random() > 0.5 ? 1 : -1,
+  });
+}
+
+function drawCameras() {
+  const timeStr = new Date().toLocaleTimeString('en-GB');
+  for (const c of camStates) {
+    const { ctx, canvas } = c;
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#021107';
+    ctx.fillRect(0, 0, W, H);
+
+    // Static noise (lightweight)
+    for (let k = 0; k < 200; k++) {
+      const x = rand(W), y = rand(H);
+      const v = 20 + rand(60);
+      ctx.fillStyle = 'rgba(' + (v*0.3|0) + ',' + v + ',' + (v*0.4|0) + ',0.6)';
+      ctx.fillRect(x, y, 1, 1);
+    }
+
+    // Grid floor
+    ctx.strokeStyle = 'rgba(0,255,65,0.12)';
+    ctx.lineWidth = 0.5;
+    for (let gx = 0; gx < W; gx += 22) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = 0; gy < H; gy += 22) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+    // Person
+    c.px += c.dir * 0.35;
+    if (c.px < 20 || c.px > W - 20) c.dir *= -1;
+    const px = c.px, py = c.py;
+
+    ctx.fillStyle = 'rgba(0,255,65,0.5)';
+    ctx.beginPath(); ctx.ellipse(px, py - 8, 4, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(px - 5, py, 10, 22);
+    ctx.fillRect(px - 8, py + 22, 5, 18);
+    ctx.fillRect(px + 3, py + 22, 5, 18);
+
+    // Bounding box
+    ctx.strokeStyle = '#00ff41';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px - 12, py - 15, 24, 58);
+    ctx.fillStyle = '#00ff41';
+    ctx.font = '8px monospace';
+    ctx.fillText('SUBJECT', px - 12, py - 19);
+
+    // Corner ticks
+    ctx.strokeStyle = 'rgba(0,255,65,0.7)';
+    const t = 8;
+    ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(4+t, 4); ctx.lineTo(4, 4+t); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W-4, 4); ctx.lineTo(W-4-t, 4); ctx.lineTo(W-4, 4+t); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, H-4); ctx.lineTo(4+t, H-4); ctx.lineTo(4, H-4-t); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W-4, H-4); ctx.lineTo(W-4-t, H-4); ctx.lineTo(W-4, H-4-t); ctx.stroke();
+
+    c.timeEl.textContent = timeStr;
+  }
+  setTimeout(drawCameras, 90);
+}
+
+// ---------- THREAT ----------
+const threats = ['SCANNING', 'LOW', 'ELEVATED', 'MONITORING', 'SCANNING'];
+let ti = 0;
+setInterval(() => {
+  ti = (ti + 1) % threats.length;
+  document.getElementById('threat-level').textContent = 'THREAT: ' + threats[ti];
+}, 4500);
+
+// ---------- INIT ----------
+window.addEventListener('resize', initMap);
+initMap(); drawMap(); drawCameras();
 </script>
 </body>
 </html>
