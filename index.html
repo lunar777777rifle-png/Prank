@@ -1,128 +1,348 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050907"><title>BLACK//ICE // Control Center</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sweet Match</title>
 <style>
-:root{--g:#66ff9d;--g2:#16c96a;--red:#ff3858;--amber:#ffc85a;--blue:#67c9ff;--bg:#050907;--panel:#0a1410;--line:#214632;--muted:#789786}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#d8f5e2;font-family:ui-monospace,Consolas,monospace;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% -15%,#153923 0,#07100b 48%,#030605 100%)}
-#matrix{position:fixed;inset:0;width:100%;height:100%;opacity:.12;pointer-events:none}
-button{font:inherit;cursor:pointer;color:var(--g);background:#0b1c12;border:1px solid #39734d;border-radius:3px;padding:10px 12px;letter-spacing:.06em}
-button:active{background:#174529}button:disabled{opacity:.35;cursor:not-allowed}
-#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:#030705ed}
-.startbox{width:min(560px,100%);border:1px solid #398454;background:linear-gradient(145deg,#102217,#050907);padding:28px;text-align:center;box-shadow:0 0 55px #36ff7730}
-h1{margin:0;color:var(--g);font-size:clamp(32px,8vw,58px);letter-spacing:.14em;text-shadow:0 0 24px #4cff8c88}
-.kicker{color:#8eae99;font-size:10px;letter-spacing:.25em;margin:8px 0 24px}
-.startbox p{font-size:12px;color:#a9c1b1;line-height:1.7}.startbox .mainbtn{width:100%;font-weight:bold;padding:16px;margin-top:12px}
-#app{position:relative;z-index:1;height:100%;max-width:1500px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 12px;border-bottom:1px solid var(--line)}
-.brand{font-size:19px;font-weight:900;letter-spacing:.16em;color:var(--g)}.brand small{display:block;font-size:8px;color:#799887;letter-spacing:.25em;margin-top:4px}
-.hright{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
-.pill{border:1px solid #315a40;color:var(--g);font-size:9px;padding:6px 8px}.live{color:var(--red);border-color:#753044}.live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:5px;box-shadow:0 0 8px var(--red);animation:blink .8s infinite}
-@keyframes blink{50%{opacity:.2}}
-.layout{flex:1;min-height:0;display:grid;grid-template-columns:210px 1fr;gap:10px}
-nav,.panel{background:linear-gradient(145deg,#0b1710ed,#07100bf2);border:1px solid var(--line);box-shadow:inset 0 0 24px #52ff9a08;min-height:0}
-nav{padding:10px;display:flex;flex-direction:column;gap:7px}
-.navtitle{font-size:9px;color:#72927f;letter-spacing:.18em;padding:5px 4px 10px}
-.navbtn{text-align:left;display:flex;align-items:center;gap:10px;width:100%;font-size:11px;padding:12px 9px;color:#a8c7b3;border-color:transparent;background:#0a130d}
-.navbtn.active{color:var(--g);border-color:#2d6843;background:#102519;box-shadow:inset 3px 0 var(--g)}
-.navbtn .ico{width:17px;text-align:center;font-size:15px}
-.navbottom{margin-top:auto;border-top:1px solid #1b3927;padding-top:10px;display:grid;gap:7px}
-.content{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
-.topstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.stat{border:1px solid var(--line);background:#09130d;padding:10px;min-width:0}.stat label{display:block;color:#779582;font-size:8px;letter-spacing:.13em;margin-bottom:8px}.stat strong{font-size:clamp(13px,2vw,19px);color:var(--g);font-weight:700}
-.panel{flex:1;overflow:auto;padding:14px}
-.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #1d3b29;padding-bottom:10px;margin-bottom:14px}
-.panelhead h2{font-size:14px;letter-spacing:.13em;margin:0;color:#c9f5d7}.sub{font-size:9px;color:#789786}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{border:1px solid #234a32;background:#09130d;padding:12px;min-width:0}.tile h3{margin:0 0 8px;color:var(--g);font-size:11px}.tile p{font-size:10px;line-height:1.6;color:#91aa99;margin:0}
-.meter{height:7px;background:#1b2a20;border:1px solid #2b4935;margin:10px 0 5px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#18a75b,#8affb2);box-shadow:0 0 12px #52ff9a;transition:width .3s}
-.log{height:230px;overflow:auto;background:#030805;border:1px solid #1b3927;padding:10px;font-size:10px;line-height:1.7;color:#9bc9a9}.logline{white-space:pre-wrap;overflow-wrap:anywhere}.green{color:var(--g)}.yellow{color:var(--amber)}.red{color:var(--red)}.blue{color:var(--blue)}
-.actionrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actionrow button{font-size:10px}
-table{border-collapse:collapse;width:100%;font-size:10px}td,th{padding:10px 7px;border-bottom:1px solid #1b3927;text-align:left}th{color:#769884;font-weight:500}td{color:#c4dfce}
-.tag{font-size:8px;border:1px solid #315e41;color:var(--g);padding:4px 6px}.tag.warn{border-color:#765b2c;color:var(--amber)}.tag.danger{border-color:#783143;color:#ff8293}
-.notice{border:1px solid #795c2b;background:#1b1509;color:#ffe0a0;padding:12px;font-size:10px;line-height:1.6;margin:10px 0}
-.tx{border:1px solid #7a5a2b;background:linear-gradient(135deg,#1b160b,#100e08);padding:18px;max-width:520px;margin:14px auto;box-shadow:0 0 25px #ffc85a12}
-.txhead{font-size:9px;color:#d2b775;letter-spacing:.18em}.amount{font-size:34px;font-weight:900;color:#ffd16d;margin:16px 0}.txrow{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#d9c99c;padding:8px 0;border-bottom:1px solid #44371d}.demo{font-size:9px;color:#e8bd5d;letter-spacing:.13em;border:1px solid #8c6a2e;display:inline-block;padding:5px 7px;margin-top:13px}
-.warning{position:fixed;z-index:30;left:50%;top:14px;transform:translateX(-50%);width:min(92vw,520px);background:#260a11;border:1px solid var(--red);color:#ffe0e5;padding:13px;display:none;box-shadow:0 0 30px #ff385855;font-size:11px;line-height:1.5;text-align:center}
-.warning.show{display:block;animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,-15px)}to{opacity:1;transform:translate(-50%,0)}}
-#final{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse,#15251b,#020403 70%);display:none;place-items:center;text-align:center;padding:22px}
-#final.show{display:grid}.finalbox{max-width:650px}.finalbig{font-size:clamp(42px,10vw,86px);font-weight:1000;color:var(--g);text-shadow:0 0 25px #52ff9a;letter-spacing:.06em}.finalbox p{font-size:13px;line-height:1.8;color:#c5dfce}
-#soundState{font-size:9px;color:#86a991}
-footer{display:flex;justify-content:space-between;color:#63806d;font-size:8px;gap:8px}
-@media(max-width:720px){#app{padding:8px;gap:7px}.layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:7px}nav{padding:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.navtitle,.navbottom{display:none}.navbtn{justify-content:center;padding:9px 3px;font-size:8px;gap:4px;flex-direction:column}.navbtn .ico{font-size:13px}.topstats{grid-template-columns:repeat(2,1fr);gap:5px}.stat{padding:7px}.panel{padding:10px}.grid2{grid-template-columns:1fr}.log{height:190px}.brand{font-size:16px}.pill{font-size:8px;padding:5px}footer{font-size:7px}}
-</style></head>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; z-index: 2; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .hide { display: none !important; }
+
+  /* Сцена 0: Приманка */
+  #bait-layer { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); z-index: 10; }
+  #bait-layer h1 { color: #fff; font-size: 34px; text-shadow: 0 2px 10px rgba(255,105,180,0.5); margin-bottom: 10px; letter-spacing: 2px; }
+  #bait-layer p { color: #fff; font-size: 16px; margin-bottom: 40px; opacity: 0.9; }
+  .btn-start {
+    background: #fff; color: #ff69b4; border: none; padding: 18px 50px; font-size: 22px; font-weight: bold; border-radius: 50px; cursor: pointer;
+    box-shadow: 0 10px 20px rgba(255,105,180,0.4); transition: transform 0.2s; animation: float 2s infinite alternate;
+  }
+  .btn-start:active { transform: scale(0.95); }
+  @keyframes float { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
+
+  /* Сцена 1: Взлом */
+  #scene1 { background: #000; color: #00ff66; font-family: "Courier New", monospace; }
+  #eye { width: min(50vw, 320px); height: min(28vw, 180px); filter: drop-shadow(0 0 20px #00ff66); animation: pulse 0.8s infinite; }
+  #iris { transform-origin: 160px 90px; animation: look 1.5s infinite; }
+  @keyframes look { 25% { transform: translateX(15px); } 75% { transform: translateX(-15px); } }
+  @keyframes pulse { 50% { filter: drop-shadow(0 0 50px #00ff66); } }
+  #title { font-size: clamp(24px, 6vw, 46px); font-weight: bold; letter-spacing: .14em; color: #eaffea; margin: 20px 0 10px; text-shadow: 0 0 15px #00ff66; }
+  .glitch { animation: glitch 0.8s infinite; }
+  @keyframes glitch { 0% { text-shadow: 3px 0 red, -3px 0 blue; } 50% { text-shadow: none; } 100% { text-shadow: -3px 0 red, 3px 0 blue; } }
+  #log { width: 90%; max-width: 500px; height: 160px; font-size: 13px; color: #4dff8a; text-align: left; opacity: .9; overflow: hidden; }
+  .progress { width: 90%; max-width: 500px; height: 8px; background: #111; border: 1px solid #00ff66; margin: 15px 0; }
+  .fill { width: 0%; height: 100%; background: #00ff66; transition: width .1s; }
+
+  /* Сцена 2: Банк */
+  #scene2 { background: #0a0a0a; z-index: 3; font-family: 'Segoe UI', sans-serif; }
+  .push {
+    background: #1c1c1e; border-radius: 20px; padding: 20px; width: min(90vw, 380px);
+    display: flex; gap: 15px; align-items: flex-start; text-align: left;
+    transform: translateY(-200%); transition: transform .4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+  }
+  .push.show { transform: translateY(0); }
+  .icon { width: 45px; height: 45px; background: #ff453a; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .app-name { color: #888; font-size: 13px; text-transform: uppercase; margin-bottom: 4px; }
+  .msg-title { color: #fff; font-size: 17px; font-weight: bold; margin-bottom: 4px; }
+  .msg-body { color: #bbb; font-size: 15px; line-height: 1.4; }
+  .amount { color: #ff453a; font-weight: bold; font-size: 18px; }
+
+  /* Сцена 3: Сирена */
+  #scene3 { background: #000; z-index: 4; }
+  #scene3.active { animation: siren 0.2s infinite alternate; }
+  @keyframes siren { 0% { background: rgba(100,0,0,0.9); } 100% { background: rgba(255,0,0,1); } }
+  #alarm-canvas { z-index: 1; }
+  #warning { z-index: 2; color: #fff; font-size: clamp(22px, 6vw, 36px); font-weight: bold; text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; margin-bottom: 20px; }
+  #timer { z-index: 2; color: #000; background: #fff; font-size: clamp(60px, 15vw, 100px); font-weight: 900; padding: 5px 30px; border-radius: 20px; box-shadow: 0 0 50px #fff; }
+  
+  /* Сцена 4: Redmi (Ломающийся текст) */
+  #scene4 { background: #000; z-index: 5; font-family: "Courier New", monospace; }
+  #redmi-text { 
+    font-size: clamp(24px, 7vw, 42px); font-weight: 900; color: #00ff66; line-height: 1.3;
+    text-transform: uppercase; letter-spacing: 2px; padding: 20px;
+    text-shadow: 0 0 15px #00ff66;
+  }
+  .scramble { animation: scramble-anim 0.1s infinite; }
+  @keyframes scramble-anim {
+    0% { transform: translate(0,0); text-shadow: 3px 0 red, -3px 0 cyan; }
+    25% { transform: translate(-3px, 2px); text-shadow: -3px 0 red, 3px 0 cyan; }
+    50% { transform: translate(2px, -3px); text-shadow: 3px 0 cyan, -3px 0 red; }
+    75% { transform: translate(0, 0); text-shadow: none; }
+  }
+  
+  /* Сцена 5: Глитч (Смерть) */
+  #scene5 { background: #000; z-index: 6; }
+  #hacked-text { font-size: clamp(30px, 10vw, 70px); font-weight: 900; color: #ff0000; letter-spacing: 15px; text-shadow: 0 0 20px #ff0000; animation: shake 0.1s infinite; }
+  @keyframes shake { 0% { transform: translate(4px, 3px); } 100% { transform: translate(-4px, -3px); } }
+
+  /* Сцена 6: Финал */
+  #scene6 { background: #222; z-index: 7; }
+  #scene6 h1 { font-size: 40px; color: #00ff66; margin-bottom: 15px; }
+  #scene6 p { font-size: 18px; color: #ccc; max-width: 400px; line-height: 1.5; margin-bottom: 30px; }
+  button { background: #00ff66; color: #000; border: 0; padding: 15px 30px; font: inherit; font-weight: bold; cursor: pointer; border-radius: 10px; font-size: 16px; }
+</style>
+</head>
 <body>
-<canvas id="matrix"></canvas>
-<div id="start"><div class="startbox"><h1>BLACK//ICE</h1><div class="kicker">CONTROL CENTER // INTERACTIVE CYBER SIMULATION</div><p>Интерактивный сценарий с несколькими разделами, системными событиями, звуковыми сигналами и визуальными предупреждениями.</p><p style="font-size:10px;color:#ffc85a">Это художественная симуляция: сайт не подключается к устройству, не читает файлы и не выполняет платежи.</p><button class="mainbtn" id="launch">▶ ПОЛУЧИТЬ ДОСТУП К САЙТУ</button><p style="font-size:9px;color:#668574">Звук и вибрация включаются только при поддержке браузером. Выход из полноэкранного режима всегда доступен.</p></div></div>
-<div id="app">
-<header><div class="brand">BLACK//ICE<small>REMOTE OPERATIONS // SIMULATION BUILD 11.4</small></div><div class="hright"><span class="pill live"><i></i>THREAT MONITOR</span><span class="pill" id="clock">00:00:00</span><span class="pill" id="soundState">SOUND: ON</span><button id="soundBtn" style="padding:6px 8px;font-size:9px">♫ SOUND</button></div></header>
-<div class="layout">
-<nav><div class="navtitle">OPERATIONS MENU</div>
-<button class="navbtn active" data-page="overview"><span class="ico">◈</span>ОБЗОР</button>
-<button class="navbtn" data-page="terminal"><span class="ico">⌘</span>ТЕРМИНАЛ</button>
-<button class="navbtn" data-page="network"><span class="ico">⌁</span>СЕТЬ</button>
-<button class="navbtn" data-page="files"><span class="ico">▤</span>ФАЙЛЫ</button>
-<button class="navbtn" data-page="security"><span class="ico">⛨</span>БЕЗОПАСНОСТЬ</button>
-<button class="navbtn" data-page="payment"><span class="ico">₴</span>ТРАНЗАКЦИЯ</button>
-<div class="navbottom"><button id="fullBtn">⛶ FULLSCREEN</button><button id="runAll">▶ ЗАПУСТИТЬ ПРОТОКОЛ</button></div></nav>
-<div class="content">
-<div class="topstats">
-<div class="stat"><label>SESSION STATUS</label><strong id="session">IDLE</strong></div>
-<div class="stat"><label>THREAT LEVEL</label><strong id="threat" style="color:var(--amber)">ELEVATED</strong></div>
-<div class="stat"><label>SCAN PROGRESS</label><strong id="progressText">0%</strong></div>
-<div class="stat"><label>EVENT COUNTER</label><strong id="events">000</strong></div>
+
+<!-- Сцена 0: Приманка -->
+<div id="bait-layer" class="layer">
+  <h1>Sweet Match 3</h1>
+  <p>Собери 3 конфеты в ряд и получи приз!</p>
+  <button class="btn-start" onclick="startHack()">НАЧАТЬ ИГРУ</button>
 </div>
-<section class="panel" id="page"></section>
-</div></div>
-<footer><span>BLACK//ICE // LOCAL CINEMATIC SIMULATION</span><span>NO DEVICE ACCESS • NO REAL TRANSACTION</span><span>BUILD 11.4</span></footer>
+
+<canvas id="matrix" class="hide"></canvas>
+
+<!-- Сцена 1: Взлом -->
+<div id="scene1" class="layer hide">
+  <svg id="eye" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="irisGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#9dffc6"/>
+        <stop offset="70%" stop-color="#00ff66"/><stop offset="100%" stop-color="#005c26"/>
+      </radialGradient>
+      <clipPath id="eyeClip"><path d="M10,90 Q160,-30 310,90 Q160,210 10,90 Z"/></clipPath>
+    </defs>
+    <path d="M10,90 Q160,-30 310,90 Q160,210 10,90 Z" fill="#031a0b" stroke="#00ff66" stroke-width="4"/>
+    <g clip-path="url(#eyeClip)">
+      <g id="iris">
+        <circle cx="160" cy="90" r="62" fill="url(#irisGrad)"/>
+        <circle cx="160" cy="90" r="26" fill="#000d05"/><circle cx="150" cy="78" r="9" fill="#d8ffe8" opacity=".85"/>
+      </g>
+    </g>
+    <path d="M10,90 Q160,-30 310,90" fill="none" stroke="#7dffb0" stroke-width="3"/>
+    <path d="M10,90 Q160,210 310,90" fill="none" stroke="#7dffb0" stroke-width="3"/>
+  </svg>
+  <div id="title" class="glitch">СИСТЕМА ВЗЛОМАНА</div>
+  <div class="progress"><div class="fill" id="prog"></div></div>
+  <div id="log"></div>
 </div>
-<div class="warning" id="warning"></div>
-<div id="final"><div class="finalbox"><div style="color:#ff647b;letter-spacing:.3em;font-size:11px">■ SESSION TERMINATED ■</div><div class="finalbig">ЭТО ПРАНК</div><p>Устройство не взломано. Данные не получены. Реальных платежей не было.</p><div class="tx"><div class="txhead">BLACK//ICE // MOCK PAYMENT NOTICE</div><div class="amount">−100,00 ₴</div><div class="txrow"><span>Операция</span><b>ТЕСТОВАЯ ИМИТАЦИЯ</b></div><div class="txrow"><span>Карта</span><b>•••• •••• •••• 4874</b></div><div class="txrow"><span>Статус</span><b>НЕ ПРОВЕДЕНА</b></div><span class="demo">DEMO ONLY — СПИСАНИЯ НЕ БЫЛО</span></div><div style="font-size:35px;font-weight:900;color:#fff;letter-spacing:.15em">ПОКА 👋</div><p>Можно спокойно закрыть страницу.</p><button id="closeFinal">ЗАКРЫТЬ ПРАНК</button></div></div>
+
+<!-- Сцена 2: Банк -->
+<div id="scene2" class="layer hide">
+  <div class="push" id="push">
+    <div class="icon">💳</div>
+    <div class="content">
+      <div class="app-name">Monobank</div>
+      <div class="msg-title">Списание средств</div>
+      <div class="msg-body">С вашей карты <b>4874 1000 **** ****</b>, списано <span class="amount">100 грн</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Сцена 3: Сирена -->
+<div id="scene3" class="layer hide">
+  <canvas id="alarm-canvas"></canvas>
+  <div id="warning">СИСТЕМА ВЗЛОМАНА.<br>УСТРОЙСТВО БЛОКИРУЕТСЯ:</div>
+  <div id="timer">10</div>
+</div>
+
+<!-- Сцена 4: Redmi -->
+<div id="scene4" class="layer hide">
+  <div id="redmi-text" class="scramble">ВАШИ ДАННЫЕ ПЕРЕДАНЫ НА УСТРОЙСТВО<br>REDMI NOTE 14</div>
+</div>
+
+<!-- Сцена 5: Глитч -->
+<div id="scene5" class="layer hide">
+  <div id="hacked-text">ВЗЛОМ</div>
+</div>
+
+<!-- Сцена 6: Финал -->
+<div id="scene6" class="layer hide">
+  <h1>это пранк, пока</h1>
+  <p>Ничего не взломано, деньги не списаны. Ты просто перешел по ссылке. Можешь проверить баланс в банке — всё на месте.</p>
+  <button onclick="location.reload()">пройти заново</button>
+</div>
+
 <script>
-const $=id=>document.getElementById(id);
-let soundOn=true,ac=null,started=false,sequenceTimer=null,eventCount=0,scan=0;
-const pages={
-overview:`<div class="panelhead"><h2>◈ ОПЕРАЦИОННЫЙ ЦЕНТР</h2><span class="tag">LOCAL SIMULATION</span></div>
-<div class="grid2"><div class="tile"><h3>СИСТЕМНОЕ СОСТОЯНИЕ</h3><p id="overviewState">Ожидание запуска сценария.</p><div class="meter"><span id="overviewMeter"></span></div><p id="overviewPct">0% — ожидание</p></div><div class="tile"><h3>АКТИВНЫЕ ПРОЦЕССЫ</h3><p>01 // MATRIX STREAM<br>02 // EVENT MONITOR<br>03 // NETWORK MAP<br>04 // MOCK PAYMENT MODULE</p></div><div class="tile"><h3>ПОСЛЕДНЕЕ ПРЕДУПРЕЖДЕНИЕ</h3><p id="lastWarning">Нет новых событий.</p></div><div class="tile"><h3>БЫСТРЫЕ ДЕЙСТВИЯ</h3><div class="actionrow"><button onclick="runProtocol()">ЗАПУСТИТЬ СКАН</button><button onclick="showWarning('ВНИМАНИЕ: обнаружено подозрительное событие. Это визуальная симуляция.')">ТЕСТ WARNING</button></div></div></div>
-<div style="margin-top:14px" class="sub">LIVE EVENT STREAM</div><div class="log" id="miniLog"></div>`,
-terminal:`<div class="panelhead"><h2>⌘ TERMINAL / COMMAND STREAM</h2><span class="tag">INTERACTIVE</span></div><div class="log" id="mainLog"></div><div class="actionrow"><button onclick="addLog('USER','Запрошена повторная проверка модулей','blue')">RECHECK MODULES</button><button onclick="addLog('SYSTEM','Диагностика завершена: ошибок интерфейса нет','green')">DIAGNOSTICS</button><button onclick="clearLog()">CLEAR LOG</button></div>`,
-network:`<div class="panelhead"><h2>⌁ NETWORK TOPOLOGY</h2><span class="tag">SIMULATED NODES</span></div><div class="grid2"><div class="tile"><h3>NODE A / GATEWAY</h3><p>STATUS: <b class="green">ONLINE (DEMO)</b><br>LATENCY: 024 ms<br>PACKETS: 1,482</p></div><div class="tile"><h3>NODE B / RELAY</h3><p>STATUS: <b class="green">ONLINE (DEMO)</b><br>LATENCY: 041 ms<br>PACKETS: 892</p></div><div class="tile"><h3>NODE C / FIREWALL</h3><p>STATUS: <b class="yellow">MONITORING</b><br>FILTER: ACTIVE<br>RULES: 128</p></div><div class="tile"><h3>NODE D / EXIT ROUTE</h3><p>STATUS: <b class="red">LOCKED</b><br>ROUTE: NOT ESTABLISHED<br>MODE: VISUAL ONLY</p></div></div><div class="actionrow"><button onclick="networkScan()">СКАНИРОВАТЬ УЗЛЫ</button><button onclick="showWarning('NETWORK ALERT: обнаружен неизвестный узел. Подключения в реальности нет.')">GENERATE ALERT</button></div><div class="log" id="networkLog" style="margin-top:12px">[NET] Карта узлов загружена. Это нарисованная схема, не реальная сеть.</div>`,
-files:`<div class="panelhead"><h2>▤ FILE SYSTEM VIEWER</h2><span class="tag warn">FICTIONAL DATA</span></div><div class="notice">Демонстрационное дерево файлов. Содержимое телефона или компьютера не читается.</div><table><thead><tr><th>ИМЯ</th><th>ТИП</th><th>СТАТУС</th><th>ДЕЙСТВИЕ</th></tr></thead><tbody><tr><td>system_index.dat</td><td>DATA</td><td><span class="tag">INDEXED</span></td><td><button onclick="fakeFile('system_index.dat')">ОТКРЫТЬ</button></td></tr><tr><td>media_archive.bin</td><td>ARCHIVE</td><td><span class="tag warn">LOCKED</span></td><td><button onclick="fakeFile('media_archive.bin')">АНАЛИЗ</button></td></tr><tr><td>user_cache.tmp</td><td>CACHE</td><td><span class="tag">FOUND</span></td><td><button onclick="fakeFile('user_cache.tmp')">ПРОВЕРИТЬ</button></td></tr><tr><td>secure_vault.enc</td><td>ENCRYPTED</td><td><span class="tag danger">ENCRYPTED</span></td><td><button onclick="fakeFile('secure_vault.enc')">ДЕШИФРОВКА</button></td></tr></tbody></table><div class="log" id="fileLog" style="margin-top:12px">[FS] Ожидание выбора демонстрационного объекта...</div>`,
-security:`<div class="panelhead"><h2>⛨ SECURITY MONITOR</h2><span class="tag danger">THREAT SIMULATION</span></div><div class="grid2"><div class="tile"><h3>FIREWALL STATUS</h3><p id="firewall">ACTIVE // DEMO</p></div><div class="tile"><h3>INTRUSION DETECTOR</h3><p id="intrusion">STANDBY</p></div><div class="tile"><h3>PERMISSION AUDIT</h3><p>CAMERA: NOT REQUESTED<br>MICROPHONE: NOT REQUESTED<br>FILES: NOT ACCESSED</p></div><div class="tile"><h3>ALERT QUEUE</h3><p id="alertQueue">0 pending events</p></div></div><div class="actionrow"><button onclick="securityCheck()">ПОЛНАЯ ДИАГНОСТИКА</button><button onclick="showWarning('CRITICAL: DEMO SECURITY EVENT. Реальной угрозы нет.')">СИМУЛИРОВАТЬ УГРОЗУ</button></div><div class="log" id="securityLog" style="margin-top:12px">[SEC] Монитор готов.</div>`,
-payment:`<div class="panelhead"><h2>₴ PAYMENT EVENT CONSOLE</h2><span class="tag warn">MOCK TRANSACTION</span></div><div class="notice">Только вымышленная карточка операции. Платёжная система не подключена, деньги не списываются.</div><div class="tx"><div class="txhead">BLACK//ICE // PAYMENT EVENT</div><div style="font-size:10px;color:#a18a57;margin-top:12px">ОПЕРАЦИЯ № DEMO-4874-0100</div><div class="amount">−100,00 ₴</div><div class="txrow"><span>Источник</span><b>ТЕСТОВАЯ КАРТА</b></div><div class="txrow"><span>Номер</span><b>•••• •••• •••• 4874</b></div><div class="txrow"><span>Статус</span><b id="txStatus">ОЖИДАНИЕ</b></div><div class="txrow"><span>Время</span><b id="txTime">--:--:--</b></div><span class="demo">DEMO ONLY / НЕ БАНКОВСКАЯ ОПЕРАЦИЯ</span></div><div class="actionrow" style="justify-content:center"><button onclick="fakeTransaction()">▶ СИМУЛИРОВАТЬ ТРАНЗАКЦИЮ</button><button onclick="resetTransaction()">СБРОСИТЬ</button></div><div class="log" id="paymentLog" style="margin-top:12px">[PAY] Платёжный модуль демонстрационный. Ожидание команды.</div>`
-};
-function render(page){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('page').innerHTML=pages[page];if(page==='terminal'&&started)addLog('SYSTEM','Терминал открыт пользователем','green')}
-document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{render(b.dataset.page);beep(500,.05)}));
-function beep(f=540,d=.08,type='square',vol=.025){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
-function buzz(p=[80,45,80]){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-function showWarning(msg){$('warning').textContent='⚠ '+msg;$('warning').classList.add('show');document.body.animate([{filter:'brightness(1)'},{filter:'brightness(1.55)'},{filter:'brightness(1)'}],{duration:450});beep(180,.2,'sawtooth',.04);buzz([100,60,100]);setTimeout(()=>$('warning').classList.remove('show'),3200);$('lastWarning')&&($('lastWarning').textContent=msg)}
-function addLog(source,msg,color='green'){let line=`[${new Date().toLocaleTimeString('ru-RU')}] [${source}] ${msg}`;['mainLog','miniLog'].forEach(id=>{let el=$(id);if(el){let d=document.createElement('div');d.className='logline '+color;d.textContent=line;el.appendChild(d);el.scrollTop=el.scrollHeight}});eventCount++;$('events').textContent=String(eventCount).padStart(3,'0')}
-function clearLog(){if($('mainLog'))$('mainLog').innerHTML='';addLog('SYSTEM','Журнал очищен пользователем','yellow')}
-const events=[
-['CORE','Загрузка демонстрационного ядра: OK','green'],
-['MATRIX','Поток символов синхронизирован','green'],
-['NET','Обнаружен тестовый узел NODE-07','blue'],
-['FIREWALL','Обнаружен шаблон защитного фильтра','yellow'],
-['TRACE','Счётчик событий активирован','yellow'],
-['CRYPTO','Запущена визуальная проверка шифрования','blue'],
-['ACCESS','Граница разрешений достигнута; доступ не запрашивался','yellow'],
-['SYSTEM','Локальная телеметрия обновлена','green'],
-['ALERT','Сформировано демонстрационное предупреждение','red'],
-['PAYMENT','Подготовлено тестовое уведомление DEMO','yellow']
+// Блокировка меню и выделения
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
+
+// Ловушка истории
+history.pushState(null, null, location.href);
+window.addEventListener('popstate', function() { history.pushState(null, null, location.href); });
+
+// Запуск по клику на розовую кнопку
+function startHack() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  
+  window.AudioContext = window.AudioContext || window.webkitAudioContext;
+  window.audioCtx = new AudioContext();
+
+  document.getElementById('bait-layer').classList.add('hide');
+  document.getElementById('matrix').classList.remove('hide');
+  document.getElementById('scene1').classList.remove('hide');
+  
+  setTimeout(startMatrix, 100);
+  startHackSequence();
+}
+
+// --- МАТРИЦА ---
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+const glyphs = "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF".split("");
+let cols, drops, fontSize = 16;
+function resize() {
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  cols = Math.floor(canvas.width / fontSize);
+  drops = new Array(cols).fill(0).map(() => Math.random() * canvas.height / fontSize);
+}
+window.addEventListener("resize", resize); resize();
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.font = fontSize + "px 'Courier New', monospace";
+  for (let i = 0; i < cols; i++) {
+    const ch = glyphs[(Math.random() * glyphs.length) | 0];
+    const y = drops[i] * fontSize;
+    ctx.fillStyle = Math.random() > 0.985 ? "#d8ffe8" : "#00ff66";
+    ctx.fillText(ch, i * fontSize, y);
+    if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+  requestAnimationFrame(drawMatrix);
+}
+let matrixStarted = false;
+function startMatrix() { if(!matrixStarted) { matrixStarted = true; drawMatrix(); } }
+
+// --- СЦЕНАРИЙ ВЗЛОМА (10 СЕК) ---
+const logEl = document.getElementById("log");
+const progEl = document.getElementById("prog");
+const steps = [
+  "[*] обход брандмауэра...", 
+  "[*] получение root-доступа...",
+  "[+] сбор MAC-адресов...",
+  `[+] IP: 192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`,
+  "[+] чтение SMS-базы... ok",
+  `[+] GPS: 50.${Math.floor(Math.random()*9999)}, 30.${Math.floor(Math.random()*9999)}`,
+  "[!] отправка пакета... 87%",
+  "[!] шифрование данных... ok",
+  "[!] внедрение в ядро... ok"
 ];
-let step=0;
-function runProtocol(){if(!started)return;clearTimeout(sequenceTimer);step=0;$('session').textContent='RUNNING';if($('overviewState'))$('overviewState').textContent='Выполняется многоэтапная демонстрация...';function next(){if(step>=events.length){$('session').textContent='COMPLETE';if($('overviewState'))$('overviewState').textContent='Сценарий завершён. Можно открыть любой модуль.';setTimeout(()=>{$('final').style.display='grid';$('final').classList.add('show');beep(740,.18);buzz([120,60,120])},2600);return}let e=events[step];addLog(...e);scan=Math.min(100,Math.round((step+1)/events.length*100));$('progressText').textContent=scan+'%';if($('overviewMeter'))$('overviewMeter').style.width=scan+'%';if($('overviewPct'))$('overviewPct').textContent=scan+'% — обработано событий';if([3,8,9].includes(step)){showWarning(e[1]);}else beep(430+step*35,.07);step++;sequenceTimer=setTimeout(next,1900+Math.random()*1000)}next()}
-function fakeFile(name){$('fileLog').textContent='[FS] Opening '+name+' ...\n[FS] Loading fictional metadata...\n[FS] Hash: '+Math.random().toString(16).slice(2,14).toUpperCase()+'\n[FS] COMPLETE — это тестовые данные, файлы устройства не читались.';beep(620,.1)}
-function networkScan(){let el=$('networkLog');el.textContent='[NET] Starting visual node scan...';let n=0;let t=setInterval(()=>{n++;el.textContent+=`\n[NET] Node 0${n}: ${['RESPONDING','FILTERED','MONITORING'][n%3]} (DEMO)`;beep(350+n*50,.05);if(n===4){clearInterval(t);el.textContent+='\n[NET] Scan complete. No real network requests were made.'}},700)}
-function securityCheck(){let el=$('securityLog');el.textContent='[SEC] Running diagnostic...';$('intrusion').textContent='SCANNING';let n=0;let t=setInterval(()=>{n++;el.textContent+=`\n[SEC] Check ${n}/5 ... ${n===4?'WARNING':'OK'}`;if(n===4)showWarning('SECURITY CHECK: тестовый сигнал обнаружен.');if(n===5){clearInterval(t);$('intrusion').textContent='SIMULATED EVENT';$('firewall').textContent='ACTIVE // DEMO';$('alertQueue').textContent='1 demo event';el.textContent+='\n[SEC] Diagnostic finished.'}},850)}
-function fakeTransaction(){let el=$('paymentLog');$('txStatus').textContent='ОБРАБОТКА (DEMO)';$('txTime').textContent=new Date().toLocaleTimeString('ru-RU');el.textContent='[PAY] Creating mock transaction...';beep(420,.1);setTimeout(()=>{el.textContent+='\n[PAY] Validating demo token...';beep(520,.1)},900);setTimeout(()=>{el.textContent+='\n[PAY] Sending to payment gateway...';showWarning('PAYMENT EVENT: сформировано тестовое уведомление −100,00 ₴. Деньги не списаны.');},1900);setTimeout(()=>{el.textContent+='\n[PAY] RESULT: SIMULATED / NO REAL PAYMENT';$('txStatus').textContent='ОТКЛОНЕНО — DEMO';beep(260,.22,'sawtooth');},3200)}
-function resetTransaction(){$('txStatus').textContent='ОЖИДАНИЕ';$('txTime').textContent='--:--:--';$('paymentLog').textContent='[PAY] Демо-модуль сброшен.'}
-$('launch').addEventListener('click',async()=>{started=true;try{ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}$('start').style.display='none';beep(720,.12);render('overview');addLog('BOOT','BLACK//ICE control center initialized','green');addLog('MODE','Local cinematic simulation only','yellow');setTimeout(runProtocol,900)});
-$('runAll').addEventListener('click',runProtocol);
-$('fullBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
-$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundState').textContent='SOUND: '+(soundOn?'ON':'OFF');if(soundOn)beep(650,.1)});
-$('closeFinal').addEventListener('click',()=>{$('final').classList.remove('show');$('final').style.display='none';if(document.fullscreenElement)document.exitFullscreen?.()});
-function clock(){ $('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour12:false})}setInterval(clock,1000);clock();
-const c=$('matrix'),ctx=c.getContext('2d');let drops=[];function resize(){let d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);drops=Array(Math.ceil(innerWidth/16)).fill(0).map(()=>Math.random()*-70)}function rain(){ctx.fillStyle='rgba(2,8,5,.12)';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.font='13px monospace';drops.forEach((v,i)=>{ctx.fillStyle=Math.random()>.97?'#d5ffe1':'#1d9a50';ctx.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*16,v*16);if(v*16>innerHeight&&Math.random()>.98)drops[i]=0;drops[i]+=.4});requestAnimationFrame(rain)}addEventListener('resize',resize);resize();rain();
-</script></body></html>
+let idx = 0;
+function startHackSequence() {
+  if (idx >= steps.length) { setTimeout(showScene2, 500); return; }
+  const d = document.createElement("div"); d.textContent = steps[idx];
+  logEl.appendChild(d);
+  while (logEl.children.length > 6) logEl.removeChild(logEl.firstChild);
+  progEl.style.width = Math.round(((idx + 1) / steps.length) * 100) + "%";
+  if (navigator.vibrate) navigator.vibrate(30);
+  idx++; setTimeout(startHackSequence, 1100); // ~10 сек на сцену
+}
+
+// --- СЦЕНА 2 (БАНК) 10 СЕК ---
+function showScene2() {
+  document.getElementById('scene1').classList.add('hide');
+  document.getElementById('scene2').classList.remove('hide');
+  setTimeout(() => { document.getElementById('push').classList.add('show'); }, 100);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  setTimeout(showScene3, 10000); 
+}
+
+// --- СЦЕНА 3 (СИРЕНА) 10 СЕК ---
+let alarmAnimId, alarmDrops = [], alarmCols = 0, sirenOsc;
+const alarmCanvas = document.getElementById('alarm-canvas');
+const alarmCtx = alarmCanvas.getContext('2d');
+
+function resizeAlarm() {
+  alarmCanvas.width = window.innerWidth; alarmCanvas.height = window.innerHeight;
+  alarmCols = Math.floor(alarmCanvas.width / 40);
+  alarmDrops = new Array(alarmCols).fill(0).map(() => Math.random() * -alarmCanvas.height);
+}
+function drawAlarm() {
+  alarmCtx.fillStyle = "rgba(0,0,0,0.2)"; alarmCtx.fillRect(0, 0, alarmCanvas.width, alarmCanvas.height);
+  alarmCtx.font = "30px Arial"; alarmCtx.textAlign = "center";
+  for (let i = 0; i < alarmCols; i++) {
+    const ch = "⚠️🚨"[(Math.random() * 2) | 0];
+    alarmCtx.globalAlpha = Math.random() > 0.3 ? 1 : 0.3; 
+    alarmCtx.fillText(ch, i * 40 + 20, alarmDrops[i]);
+    if (alarmDrops[i] > alarmCanvas.height && Math.random() > 0.95) alarmDrops[i] = 0;
+    alarmDrops[i] += 8; 
+  }
+  alarmCtx.globalAlpha = 1;
+  canvas.style.transform = `translate(${(Math.random() - 0.5) * 15}px, ${(Math.random() - 0.5) * 15}px)`;
+  alarmAnimId = requestAnimationFrame(drawAlarm);
+}
+function startSirenSound() {
+  if (!window.audioCtx) return;
+  sirenOsc = window.audioCtx.createOscillator();
+  const gain = window.audioCtx.createGain();
+  sirenOsc.type = 'square';
+  sirenOsc.frequency.setValueAtTime(800, window.audioCtx.currentTime);
+  sirenOsc.frequency.linearRampToValueAtTime(1200, window.audioCtx.currentTime + 0.5);
+  gain.gain.setValueAtTime(0.08, window.audioCtx.currentTime);
+  sirenOsc.connect(gain); gain.connect(window.audioCtx.destination); sirenOsc.start();
+}
+function showScene3() {
+  document.getElementById('scene2').classList.add('hide');
+  const s3 = document.getElementById('scene3');
+  s3.classList.remove('hide'); s3.classList.add('active');
+  resizeAlarm(); drawAlarm(); startSirenSound(); 
+  
+  let timeLeft = 10;
+  const timerEl = document.getElementById('timer');
+  const intv = setInterval(() => {
+    timeLeft--; timerEl.textContent = timeLeft;
+    if (navigator.vibrate) navigator.vibrate(80); 
+    if (timeLeft <= 0) { clearInterval(intv); showScene4(); }
+  }, 1000);
+}
+
+// --- СЦЕНА 4 (REDMI) 10 СЕК ---
+function showScene4() {
+  document.getElementById('scene3').classList.add('hide');
+  if (sirenOsc) sirenOsc.stop(); 
+  canvas.style.transform = `none`; 
+  cancelAnimationFrame(alarmAnimId); 
+  
+  const s4 = document.getElementById('scene4');
+  s4.classList.remove('hide');
+  
+  // Эффект ломающегося текста
+  const textEl = document.getElementById('redmi-text');
+  const originalText = "ВАШИ ДАННЫЕ ПЕРЕДАНЫ НА УСТРОЙСТВО REDMI NOTE 14";
+  const chars = "!@#$%^&*()_+{}|:<>?~";
+  let ticks = 0;
+  
+  const scrambleIntv = setInterval(() => {
+    let result = "";
+    for (let i = 0; i < originalText.length; i++) {
+      if (Math.random() > 0.3 || ticks > 20) {
+        result += originalText[i];
+      } else {
+        result += chars[(Math.random() * chars.length) | 0];
+      }
+    }
+    textEl.innerHTML = result;
+    ticks++;
+  }, 50);
+
+  setTimeout(() => {
+    clearInterval(scrambleIntv);
+    textEl.innerHTML = originalText;
+    showScene5();
+  }, 10000);
+}
+
+// --- СЦЕНА 5 (ГЛИТЧ) ---
+function showScene5() {
+  document.getElementById('scene4').classList.add('hide');
+  if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
+  document.getElementById('scene5').classList.remove('hide');
+  setTimeout(showScene6, 3000); 
+}
+
+// --- СЦЕНА 6 (ФИНАЛ) ---
+function showScene6() {
+  document.getElementById('scene5').classList.add('hide');
+  document.getElementById('scene6').classList.remove('hide');
+}
+</script>
+</body>
+</html>
