@@ -58,18 +58,35 @@ button:hover{background:#12331f;box-shadow:0 0 22px #52ff9a55}
 .bank{margin:22px auto 16px;max-width:460px;border:1px solid #8b6330;background:#191308;padding:15px;text-align:left;color:#ffe2a1;box-shadow:0 0 28px #ffb52b22}
 .bank b{color:#ffd166}.bank small{display:block;color:#bca778;margin-top:8px;font-size:10px}
 #exitFull{position:fixed;right:10px;top:10px;z-index:30;display:none;font-size:10px;padding:8px}
+
+#matrix{position:fixed;inset:0;width:100%;height:100%;opacity:.20;pointer-events:none;z-index:0}
+#app,#start,#reveal,#exitFull{position:relative;z-index:1}
+#app{background:linear-gradient(180deg,#03080655,#03080622)}
+.glitch{animation:glitch .22s steps(2,end) 2}
+@keyframes glitch{0%{transform:translateX(0);filter:hue-rotate(0)}25%{transform:translateX(2px);filter:hue-rotate(35deg)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+.flash-warn{position:fixed;inset:0;z-index:15;pointer-events:none;border:0 solid #ff405c;animation:warnpulse .8s ease-in-out 2}
+@keyframes warnpulse{0%,100%{box-shadow:inset 0 0 0 0 #ff405c00}50%{box-shadow:inset 0 0 0 7px #ff405c99}}
+#alertToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:18;width:min(92vw,520px);padding:12px 15px;background:#210a10;border:1px solid #ff405c;color:#ffd9df;box-shadow:0 0 24px #ff405c55;display:none;font-size:11px;line-height:1.55;text-align:center}
+#alertToast.show{display:block;animation:toastin .25s ease-out}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+#reveal{z-index:25}
+#reveal .bank{border-width:1px}
+#reveal .bank .demo-stamp{display:inline-block;border:1px solid #ffd166;color:#ffd166;padding:3px 6px;font-size:9px;letter-spacing:.12em;margin-top:8px}
+#app:after{content:"SIMULATION • LOCAL ONLY";position:fixed;right:12px;bottom:10px;color:#5b8269;font-size:8px;letter-spacing:.12em;opacity:.7;pointer-events:none}
+
 @media(max-width:720px){main{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr}.right{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.metric-grid{grid-column:1/-1}.map{min-height:100px}footer{font-size:8px}#terminal{font-size:10px}}
 @media(max-height:620px){#app{gap:7px;padding:9px}main{gap:7px}.right{gap:7px}.metric-grid{padding:6px}.metric{padding:6px}.map{padding:6px}.panel-title{padding:7px 9px}}
 </style>
 </head>
 <body>
+<canvas id="matrix" aria-hidden="true"></canvas>
 <div id="start">
  <div class="startbox">
   <h1>BLACK//ICE</h1>
   <div style="color:#8db49a;letter-spacing:.25em;font-size:10px">REMOTE ACCESS SIMULATION // BUILD 09.7</div>
   <p>Инициализация демонстрационного терминала. Запуск создаст полноэкранную визуальную симуляцию с анимированными системными журналами.</p>
   <button id="launch">▶ ПОЛУЧИТЬ ДОСТУП К САЙТУ</button>
-  <p style="font-size:9px;color:#678271;margin-bottom:0">Для выхода нажмите Esc или используйте системную кнопку назад.</p>
+  <p style="font-size:9px;color:#678271;margin-bottom:0">Звук и вибрация работают только если браузер и устройство разрешают их. Для выхода нажмите Esc или системную кнопку назад.</p>
  </div>
 </div>
 <div id="app" aria-hidden="true">
@@ -99,12 +116,13 @@ button:hover{background:#12331f;box-shadow:0 0 22px #52ff9a55}
  <footer><span>BLACK//ICE // FICTIONAL INTERFACE</span><span>NO DATA IS ACCESSED OR TRANSMITTED</span><span id="mode">LOCAL DEMO</span></footer>
 </div>
 <button id="exitFull" title="Выйти из полноэкранного режима">ВЫЙТИ ИЗ FULLSCREEN</button>
+<div id="alertToast" role="status"></div>
 <div id="reveal">
  <div class="revealbox">
   <div style="color:#ff5268;letter-spacing:.3em;font-size:12px;margin-bottom:12px">⚠ СИСТЕМНОЕ СООБЩЕНИЕ ⚠</div>
   <div class="big">ЭТО ПРАНК</div>
   <p>ТВОЁ УСТРОЙСТВО НЕ ВЗЛОМАНО.<br>НИЧЕГО НЕ СПИСАНО. НИКАКИЕ ДАННЫЕ НЕ ПОЛУЧЕНЫ.</p>
-  <div class="bank"><div style="font-size:10px;letter-spacing:.16em;color:#d8b76c">MONOBANK — ДЕМО-УВЕДОМЛЕНИЕ</div><p style="margin:10px 0 4px">Имитация операции: <b>−100 грн</b></p><div>Карта: 4874 1000 **** ****</div><small>DEMO / НЕ РЕАЛЬНАЯ ТРАНЗАКЦИЯ / СПИСАНИЯ НЕ БЫЛО</small></div>
+  <div class="bank"><div style="font-size:10px;letter-spacing:.16em;color:#d8b76c">MONOBANK — ДЕМО-УВЕДОМЛЕНИЕ</div><p style="margin:10px 0 4px">Имитация операции: <b>−100 грн</b></p><div>Карта: 4874 1000 **** ****</div><small>DEMO / ВЫМЫШЛЕННЫЙ ЭКРАН / РЕАЛЬНОГО СПИСАНИЯ НЕ БЫЛО</small><div class="demo-stamp">ТЕСТОВАЯ ВИЗУАЛИЗАЦИЯ</div></div>
   <div style="font-size:clamp(25px,6vw,48px);font-weight:900;color:#fff;letter-spacing:.12em">ПОКА 👋</div>
   <p style="color:#789984;font-size:11px">BLACK//ICE simulation завершена. Можно спокойно закрыть страницу.</p>
   <button id="close">ЗАКРЫТЬ ПРАНК</button>
@@ -112,40 +130,62 @@ button:hover{background:#12331f;box-shadow:0 0 22px #52ff9a55}
 </div>
 <script>
 const $=id=>document.getElementById(id);
+
+const canvas=$('matrix'),ctx=canvas.getContext('2d');let drops=[],cols=0;
+function resizeMatrix(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);cols=Math.ceil(innerWidth/16);drops=Array(cols).fill(0).map(()=>Math.random()*-80)}
+function drawMatrix(){ctx.fillStyle='rgba(2,8,5,.13)';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.font='13px monospace';for(let i=0;i<drops.length;i++){const ch=String.fromCharCode(0x30A0+Math.random()*96);ctx.fillStyle=Math.random()>.975?'#d4ffe0':'#27a85b';ctx.fillText(ch,i*16,drops[i]*16);if(drops[i]*16>innerHeight&&Math.random()>.975)drops[i]=0;drops[i]+=.42}requestAnimationFrame(drawMatrix)}
+addEventListener('resize',resizeMatrix);resizeMatrix();drawMatrix();
+
 const terminal=$('terminal');
 const lines=[
- ['dim','[BOOT] BLACK//ICE kernel loaded — simulation mode'],
- ['ok','[OK] Local visual engine initialized'],
- ['dim','[SCAN] Searching fictional target node 10.0.0.XX'],
- ['ok','[OK] Demo target found: DEVICE_GUEST'],
- ['dim','[NET] Establishing simulated encrypted tunnel...'],
- ['ok','[OK] Handshake complete (visual effect only)'],
- ['warn','[WARN] Firewall signature detected'],
- ['ok','[BYPASS] Rendering fictional bypass sequence...'],
- ['dim','[SYS] Checking access layers [##########]'],
- ['ok','[OK] Access layer animation complete'],
- ['warn','[TRACE] Simulated trace counter active'],
- ['dim','[FILES] Listing imaginary directories...'],
- ['ok','[DIR] /photos  /documents  /downloads  /system'],
- ['dim','[CAM] Camera module: NOT ACCESSED — animation only'],
- ['dim','[MIC] Microphone: NOT ACCESSED — animation only'],
- ['dim','[GPS] Location: NOT ACCESSED — animation only'],
- ['warn','[ALERT] High-priority event generated (fictional)'],
- ['ok','[DB] Demo data stream rendered locally'],
- ['dim','[CRYPT] Simulating decryption progress...'],
- ['ok','[OK] Visual decryption sequence complete'],
- ['warn','[BANK] Preparing fictional transaction alert...'],
- ['ok','[DONE] Simulation sequence finished']
-];
-let idx=0,progress=0,timer=null;
+ ['dim','[BOOT] BLACK//ICE runtime initialized // LOCAL SIMULATION'],
+ ['ok','[CORE] Loading visual kernel ................................ OK'],
+ ['dim','[MATRIX] Rendering encrypted glyph stream'],
+ ['warn','[NOTICE] Unrecognized endpoint signature detected'],
+ ['dim','[NET] Building fictional route map: NODE-07 → NODE-12 → GUEST'],
+ ['ok','[NET] Simulated handshake sequence accepted'],
+ ['dim','[CRYPTO] Negotiating demo cipher suite: AES-256 (visual only)'],
+ ['warn','[FIREWALL] Multi-layer protection pattern detected'],
+ ['dim','[ENGINE] Running harmless animation sequence 01/04'],
+ ['ok','[ENGINE] Layer map rendered'],
+ ['warn','[ALERT] SECURITY EVENT // SIMULATED'],
+ ['dim','[TRACE] Countermeasure animation initialized'],
+ ['dim','[SYS] Inspecting fictional service table'],
+ ['ok','[SYS] Service table loaded // no device services accessed'],
+ ['warn','[ACCESS] Permission boundary reached — no permissions requested'],
+ ['dim','[DATA] Building fictional directory tree'],
+ ['ok','[DATA] /media  /cache  /documents  /system  [DEMO NODES]'],
+ ['dim','[SCAN] Generating random local telemetry'],
+ ['warn','[SCAN] Anomaly pattern found in simulated data'],
+ ['dim','[CRYPT] Decryption animation ........................ 31%'],
+ ['dim','[CRYPT] Decryption animation ........................ 58%'],
+ ['warn','[CRYPT] Integrity check pending'],
+ ['ok','[CRYPT] Demo sequence integrity verified'],
+ ['dim','[BANK] Rendering mock payment notification'],
+ ['warn','[BANK] MOCK TRANSACTION // NO PAYMENT PROCESSOR CONNECTED'],
+ ['dim','[FINAL] Compiling cinematic reveal'],
+ ['ok','[FINAL] Simulation sequence complete']
+]
+let idx=0,progress=0,timer=null,audioCtx=null,toastTimer=null;
 function addLine(type,msg){const d=document.createElement('div');d.className='line '+type;d.textContent=msg;terminal.appendChild(d);terminal.scrollTop=terminal.scrollHeight}
+function buzz(pattern=[90,50,90]){try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(e){}}
+function beep(freq=520,duration=.09,type='sine',volume=.025){
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=volume;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);o.stop(audioCtx.currentTime+duration)}catch(e){}
+}
+function toast(msg){const t=$('alertToast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function dramatic(i){
+ if([3,10,14,21,24].includes(i)){document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),450);buzz([70,40,70]);beep(170,.18,'sawtooth',.035);toast('⚠ '+lines[i][1].replace(/^\\[[^\\]]+\\]\\s*/,''));}
+ else if(i%4===0){beep(420+i*9,.06,'square',.012)}
+ if(i===10||i===21){const f=document.createElement('div');f.className='flash-warn';document.body.appendChild(f);setTimeout(()=>f.remove(),1700)}
+}
 function tick(){
- if(idx<lines.length){const [type,msg]=lines[idx++];addLine(type,msg);progress=Math.min(100,Math.round(idx/lines.length*100));$('pct').textContent=progress+'%';$('fill').style.width=progress+'%';$('scan').textContent=progress+'%';$('net').textContent=idx>4?'LINKED':'CONNECTING';$('sec').textContent=idx>8?'BYPASSED':'CHECKING';$('trace').textContent=idx>9?'ACTIVE':'IDLE';$('status').textContent=idx>8?'ACCESS SEQUENCE':'PROCESSING';timer=setTimeout(tick,520+Math.random()*550)}
+ if(idx<lines.length){const current=idx;const [type,msg]=lines[idx++];addLine(type,msg);dramatic(current);progress=Math.min(100,Math.round(idx/lines.length*100));$('pct').textContent=progress+'%';$('fill').style.width=progress+'%';$('scan').textContent=progress+'%';$('net').textContent=idx>4?'LINKED':'CONNECTING';$('sec').textContent=idx>8?'BYPASSED':'CHECKING';$('trace').textContent=idx>9?'ACTIVE':'IDLE';$('status').textContent=idx>8?'ACCESS SEQUENCE':'PROCESSING';timer=setTimeout(tick,1050+Math.random()*850)}
  else{addLine('bad','[FINAL] SIMULATION COMPLETE — reveal sequence initiated');$('status').textContent='COMPLETE';setTimeout(()=>$('reveal').classList.add('show'),1500)}
 }
 function clock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('ru-RU',{hour12:false})}
 setInterval(clock,1000);clock();
 $('launch').addEventListener('click',async()=>{
+ try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();beep(660,.12,'sine',.025)}catch(e){}
  $('start').style.display='none';$('app').setAttribute('aria-hidden','false');
  try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}
  addLine('ok','> USER INITIATED BLACK//ICE DEMO');addLine('dim','> No device permissions requested. No network calls made.');setTimeout(tick,500);
